@@ -153,3 +153,74 @@ console.log("PASSWORD MATCH:", isMatch);
         });
     }
 };
+
+export const changePassword = async (req, res) => {
+    try {
+        const { currentPassword, newPassword } = req.body;
+
+        if (!currentPassword || !newPassword) {
+            return res.status(400).json({
+                success: false,
+                message: "Current password and new password are required."
+            });
+        }
+
+        if (newPassword.length < 6) {
+            return res.status(400).json({
+                success: false,
+                message: "New password must be at least 6 characters long."
+            });
+        }
+
+        const student = await Student.findById(req.user.id)
+            .select("+password");
+
+        if (!student) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found."
+            });
+        }
+
+        const isMatch = await bcrypt.compare(
+            currentPassword,
+            student.password
+        );
+
+        if (!isMatch) {
+            return res.status(401).json({
+                success: false,
+                message: "Current password is incorrect."
+            });
+        }
+
+        const samePassword = await bcrypt.compare(
+            newPassword,
+            student.password
+        );
+
+        if (samePassword) {
+            return res.status(400).json({
+                success: false,
+                message: "New password must be different from the current password."
+            });
+        }
+
+        student.password = await bcrypt.hash(newPassword, 10);
+
+        await student.save();
+
+        return res.status(200).json({
+            success: true,
+            message: "Password changed successfully."
+        });
+
+    } catch (error) {
+        console.error("Change password error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to change password."
+        });
+    }
+};
