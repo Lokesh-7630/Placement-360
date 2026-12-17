@@ -1,0 +1,209 @@
+
+.ai-interview-page {
+    min-height: 100vh;
+    background: #080b16;
+    color: #f5f5ff;
+    font-family: Arial, sans-serif;
+}
+
+.interview-header {
+    height: 75px;
+    padding: 0 7%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #20243a;
+    background: #0d1120;
+}
+
+.interview-header button {
+    background: transparent;
+    border: none;
+    color: #b9b9d0;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.interview-header button:hover {
+    color: #a78bfa;
+}
+
+.interview-header h2 {
+    font-size: 22px;
+}
+
+.interview-header h2 span {
+    color: #9b7aff;
+}
+
+.interview-setup {
+    max-width: 850px;
+    margin: 55px auto;
+    padding: 0 20px 50px;
+}
+
+.interview-intro {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.interview-intro > span {
+    color: #a78bfa;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.interview-intro h1 {
+    font-size: 38px;
+    margin: 15px 0;
+}
+
+.interview-intro p {
+    color: #999db5;
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+.interview-form {
+    background: #11172a;
+    border: 1px solid #252c45;
+    border-radius: 18px;
+    padding: 35px;
+}
+
+.form-group {
+    margin-bottom: 27px;
+    width: 100%;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 12px;
+    font-size: 14px;
+    font-weight: bold;
+    color: #e5e7f5;
+}
+
+.form-group > p {
+    color: #888fa9;
+    font-size: 13px;
+    margin-bottom: 15px;
+}
+
+.form-group select {
+    width: 100%;
+    padding: 14px;
+    background: #0b1020;
+    color: white;
+    border: 1px solid #303953;
+    border-radius: 9px;
+    outline: none;
+    font-size: 14px;
+}
+
+.form-group select:focus {
+    border-color: #9875ff;
+}
+
+.skills-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 11px;
+}
+
+.skill-option {
+    padding: 10px 17px;
+    background: #0b1020;
+    border: 1px solid #303953;
+    border-radius: 8px;
+    color: #b8bdd2;
+    cursor: pointer;
+    font-size: 13px;
+    transition: 0.2s;
+}
+
+.skill-option:hover {
+    border-color: #9875ff;
+}
+
+.skill-option.selected {
+    background: #33245f;
+    color: #c8b5ff;
+    border-color: #9875ff;
+}
+
+.form-row {
+    display: flex;
+    gap: 25px;
+}
+
+.form-row .form-group {
+    flex: 1;
+}
+
+.interview-info {
+    background: #0b1020;
+    border: 1px solid #303953;
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 5px;
+    margin-bottom: 25px;
+}
+
+.interview-info h3 {
+    font-size: 16px;
+    margin-bottom: 15px;
+    color: #c5b4ff;
+}
+
+.interview-info p {
+    color: #a9aec5;
+    font-size: 13px;
+    margin: 9px 0;
+}
+
+.start-interview-main {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(100deg, #7552d9, #a16bff);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.start-interview-main:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px #7552d944;
+}
+
+@media (max-width: 600px) {
+    .interview-header {
+        padding: 0 18px;
+    }
+
+    .interview-header h2 {
+        font-size: 18px;
+    }
+
+    .interview-setup {
+        margin-top: 35px;
+    }
+
+    .interview-intro h1 {
+        font-size: 29px;
+    }
+
+    .interview-form {
+        padding: 22px 17px;
+    }
+
+    .form-row {
+        flex-direction: column;
+        gap: 0;
+    }
+}

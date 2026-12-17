@@ -1,0 +1,157 @@
+
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { getInterviewHistory } from "../services/interviewService";
+import "./InterviewHistory.css";
+
+function InterviewHistory() {
+    const navigate = useNavigate();
+
+    const [interviews, setInterviews] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+
+    useEffect(() => {
+        const fetchHistory = async () => {
+            try {
+                const data = await getInterviewHistory();
+                setInterviews(data.interviews || []);
+            } catch (err) {
+                setError(err.message || "Failed to load interview history.");
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchHistory();
+    }, []);
+
+    return (
+        <div className="interview-history-page">
+            <header className="history-header">
+                <div>
+                    <h1>Interview History</h1>
+                    <p>Track your interview practice and performance.</p>
+                </div>
+
+                <button onClick={() => navigate("/dashboard")}>
+                    Dashboard
+                </button>
+            </header>
+
+            {loading && (
+                <div className="history-message">
+                    Loading your interview history...
+                </div>
+            )}
+
+            {error && (
+                <div className="history-error">
+                    {error}
+                </div>
+            )}
+
+            {!loading && !error && interviews.length === 0 && (
+                <div className="history-empty">
+                    <h2>No Interviews Yet</h2>
+                    <p>Start your first AI mock interview to see your history here.</p>
+
+                    <button onClick={() => navigate("/ai-interview")}>
+                        Start Mock Interview
+                    </button>
+                </div>
+            )}
+
+            {!loading && interviews.length > 0 && (
+                <>
+                    <div className="history-stats">
+                        <div className="history-stat-card">
+                            <h3>Total Interviews</h3>
+                            <p>{interviews.length}</p>
+                        </div>
+
+                        <div className="history-stat-card">
+                            <h3>Completed</h3>
+                            <p>
+                                {interviews.filter(
+                                    (interview) => interview.completed
+                                ).length}
+                            </p>
+                        </div>
+
+                        <div className="history-stat-card">
+                            <h3>Average Score</h3>
+                            <p>
+                                {(
+                                    interviews.reduce(
+                                        (sum, interview) =>
+                                            sum + (interview.averageScore || 0),
+                                        0
+                                    ) / interviews.length
+                                ).toFixed(1)}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div className="history-list">
+                        {interviews.map((interview) => (
+                            <div
+                                className="history-card"
+                                key={interview._id}
+                            >
+                                <div className="history-card-info">
+                                    <h2>{interview.role}</h2>
+
+                                    <p>
+                                        {new Date(
+                                            interview.createdAt
+                                        ).toLocaleDateString()}
+                                    </p>
+
+                                    <div className="history-skills">
+                                        {interview.skills.map(
+                                            (skill, index) => (
+                                                <span key={index}>
+                                                    {skill}
+                                                </span>
+                                            )
+                                        )}
+                                    </div>
+                                </div>
+
+                                <div className="history-card-score">
+                                    <h3>
+{Math.round(interview.averageScore)}/100                                    </h3>
+
+                                    <span
+                                        className={
+                                            interview.completed
+                                                ? "completed-status"
+                                                : "incomplete-status"
+                                        }
+                                    >
+                                        {interview.completed
+                                            ? "Completed"
+                                            : "In Progress"}
+                                    </span>
+                                </div>
+
+                                <button
+                                    onClick={() =>
+                                        navigate(
+                                            `/interview-results/${interview._id}`
+                                        )
+                                    }
+                                >
+                                    View Results
+                                </button>
+                            </div>
+                        ))}
+                    </div>
+                </>
+            )}
+        </div>
+    );
+}
+
+export default InterviewHistory;

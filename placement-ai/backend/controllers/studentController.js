@@ -1,0 +1,227 @@
+
+import Student from "../models/Student.js";
+import mongoose from "mongoose";
+import Interview from "../models/Interview.js";
+export const createStudent = async (req, res) => {
+    try {
+        const {
+            name,
+            email,
+            skills,
+            branch,
+            graduationYear
+        } = req.body;
+
+        if (!name || !email) {
+            return res.status(400).json({
+                success: false,
+                message: "Name and email are required."
+            });
+        }
+
+        const existingStudent = await Student.findOne({ email });
+
+        if (existingStudent) {
+            return res.status(409).json({
+                success: false,
+                message: "Student already exists."
+            });
+        }
+
+        const student = await Student.create({
+            name,
+            email,
+            skills: skills || [],
+            branch,
+            graduationYear
+        });
+
+        return res.status(201).json({
+            success: true,
+            message: "Student created successfully!",
+            student
+        });
+
+    } catch (error) {
+        console.error("Student creation error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to create student."
+        });
+    }
+};
+
+export const getStudentDashboard = async (req, res) => {
+    try {
+const studentId = req.user.id;
+        // Validate student ID
+        if (!mongoose.Types.ObjectId.isValid(studentId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid student ID."
+            });
+        }
+
+        // Find student
+        const student = await Student.findById(studentId);
+
+        if (!student) {
+            return res.status(404).json({
+                success: false,
+                message: "Student not found."
+            });
+        }
+
+        // Fetch all interviews of this student
+        const interviews = await Interview.find({ studentId })
+            .sort({ createdAt: -1 });
+
+        // Get completed interviews
+        const completedInterviews = interviews.filter(
+            interview => interview.completed
+        );
+
+        // Collect all individual evaluation scores
+        const scores = completedInterviews.flatMap(interview =>
+            interview.history.map(item => item.evaluation?.score)
+                .filter(score => typeof score === "number")
+        );
+
+        // Calculate overall average score
+        const averageScore = scores.length
+            ? Number(
+                (scores.reduce((sum, score) => sum + score, 0) / scores.length)
+                    .toFixed(2)
+              )
+            : 0;
+
+        return res.status(200).json({
+            success: true,
+
+            student: {
+                name: student.name,
+                email: student.email,
+                branch: student.branch,
+                graduationYear: student.graduationYear,
+                skills: student.skills
+            },
+
+            dashboard: {
+                totalInterviews: interviews.length,
+                completedInterviews: completedInterviews.length,
+                averageScore,
+                totalQuestionsAttempted: scores.length
+            },
+
+            recentInterviews: interviews.slice(0, 5).map(interview => ({
+                interviewId: interview._id,
+                role: interview.role,
+                averageScore: interview.averageScore,
+                completed: interview.completed,
+                totalQuestions: interview.totalQuestions,
+                questionsAttempted: interview.history.length,
+                createdAt: interview.createdAt
+            }))
+        });
+
+    } catch (error) {
+        console.error("Student dashboard error:", error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to retrieve student dashboard."
+        });
+    }
+};
+
+export const updateStudentProfile = async (req, res) => {
+    try {
+        const studentId = req.user.id;
+
+        const { name, branch, graduationYear, skills } = req.body;
+
+        // Validate student ID
+        if (!mongoose.Types.ObjectId.isValid(studentId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid student ID."
+            });
+        }
+
+        // Find student
+        const student = await Student.findById(studentId);
+
+        if (!student) {
+            return res.status(404).json({
+                success: false,
+                message: "Student not found."
+            });
+        }
+
+        // Update only the fields provided
+        if (name !== undefined) {
+            if (!name.trim()) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Name cannot be empty."
+                });
+            }
+            student.name = name.trim();
+        }
+
+        if (branch !== undefined) {
+            student.branch = branch.trim();
+        }
+
+        if (graduationYear !== undefined) {
+            const year = Number(graduationYear);
+
+            if (!Number.isInteger(year) || year < 2020 || year > 2100) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Please enter a valid graduation year."
+                });
+            }
+
+            student.graduationYear = year;
+        }
+
+        if (skills !== undefined) {
+            if (!Array.isArray(skills) ||
+                !skills.every(skill => typeof skill === "string")) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Skills must be an array of strings."
+                });
+            }
+
+            student.skills = skills
+                .map(skill => skill.trim())
+                .filter(Boolean);
+        }
+
+        await student.save();
+
+        return res.status(200).json({
+            success: true,
+            message: "Profile updated successfully!",
+            student: {
+                name: student.name,
+                email: student.email,
+                branch: student.branch,
+                graduationYear: student.graduationYear,
+                skills: student.skills
+            }
+        });
+
+    } catch (error) {
+        console.error("Profile update error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to update profile."
+        });
+    }
+};
+

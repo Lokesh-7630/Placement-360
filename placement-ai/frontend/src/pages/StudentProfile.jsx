@@ -1,0 +1,228 @@
+
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { updateStudentProfile } from "../services/studentService";
+import "./StudentProfile.css";
+
+function StudentProfile() {
+    const navigate = useNavigate();
+
+    const [student, setStudent] = useState(
+        JSON.parse(localStorage.getItem("user")) || {}
+    );
+
+    const [formData, setFormData] = useState({
+        name: student.name || "",
+        branch: student.branch || "",
+        graduationYear: student.graduationYear || "",
+        skills: student.skills?.join(", ") || ""
+    });
+
+    const [isEditing, setIsEditing] = useState(false);
+    const [loading, setLoading] = useState(false);
+    const [message, setMessage] = useState("");
+    const [error, setError] = useState("");
+
+    const handleChange = (e) => {
+        setFormData({
+            ...formData,
+            [e.target.name]: e.target.value
+        });
+    };
+
+    const handleEdit = () => {
+        setFormData({
+            name: student.name || "",
+            branch: student.branch || "",
+            graduationYear: student.graduationYear || "",
+            skills: student.skills?.join(", ") || ""
+        });
+
+        setMessage("");
+        setError("");
+        setIsEditing(true);
+    };
+
+    const handleCancel = () => {
+        setIsEditing(false);
+        setMessage("");
+        setError("");
+    };
+
+    const handleSave = async (e) => {
+        e.preventDefault();
+
+        setLoading(true);
+        setMessage("");
+        setError("");
+
+        try {
+            const profileData = {
+                name: formData.name,
+                branch: formData.branch,
+                graduationYear: Number(formData.graduationYear),
+                skills: formData.skills
+                    .split(",")
+                    .map(skill => skill.trim())
+                    .filter(Boolean)
+            };
+
+            const data = await updateStudentProfile(profileData);
+
+            setStudent(data.student);
+
+            localStorage.setItem(
+                "user",
+                JSON.stringify({
+                    ...student,
+                    ...data.student
+                })
+            );
+
+            setMessage("Profile updated successfully!");
+            setIsEditing(false);
+
+        } catch (err) {
+            setError(err.message || "Unable to update profile.");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    return (
+        <div className="profile-page">
+            <div className="profile-header">
+                <button onClick={() => navigate("/dashboard")}>
+                    ← Back to Dashboard
+                </button>
+
+                <h1>My Profile</h1>
+                <p>View and manage your academic and personal information.</p>
+            </div>
+
+            <div className="profile-card">
+                <div className="profile-avatar">
+                    {student.name?.charAt(0)?.toUpperCase() || "S"}
+                </div>
+
+                <h2>{student.name || "Student"}</h2>
+                <p>{student.email || "Email not available"}</p>
+
+                {message && (
+                    <p className="profile-success">{message}</p>
+                )}
+
+                {error && (
+                    <p className="profile-error">{error}</p>
+                )}
+
+                {!isEditing ? (
+                    <>
+                        <div className="profile-details">
+                            <div>
+                                <span>Branch</span>
+                                <strong>{student.branch || "Not available"}</strong>
+                            </div>
+
+                            <div>
+                                <span>Graduation Year</span>
+                                <strong>
+                                    {student.graduationYear || "Not available"}
+                                </strong>
+                            </div>
+
+                            <div>
+                                <span>Skills</span>
+                                <strong>
+                                    {student.skills?.length
+                                        ? student.skills.join(", ")
+                                        : "No skills added"}
+                                </strong>
+                            </div>
+                        </div>
+
+                        <button
+                            className="profile-edit-btn"
+                            onClick={handleEdit}
+                        >
+                            ✎ Edit Profile
+                        </button>
+                    </>
+                ) : (
+                    <form className="profile-edit-form" onSubmit={handleSave}>
+                        <label>
+                            Full Name
+                            <input
+                                type="text"
+                                name="name"
+                                value={formData.name}
+                                onChange={handleChange}
+                                required
+                            />
+                        </label>
+
+                        <label>
+                            Email
+                            <input
+                                type="email"
+                                value={student.email || ""}
+                                disabled
+                            />
+                        </label>
+
+                        <label>
+                            Branch
+                            <input
+                                type="text"
+                                name="branch"
+                                value={formData.branch}
+                                onChange={handleChange}
+                            />
+                        </label>
+
+                        <label>
+                            Graduation Year
+                            <input
+                                type="number"
+                                name="graduationYear"
+                                value={formData.graduationYear}
+                                onChange={handleChange}
+                                min="2020"
+                                max="2100"
+                                required
+                            />
+                        </label>
+
+                        <label>
+                            Skills
+                            <textarea
+                                name="skills"
+                                value={formData.skills}
+                                onChange={handleChange}
+                                placeholder="React, JavaScript, Node.js"
+                                rows="3"
+                            />
+                            <small>Separate skills with commas.</small>
+                        </label>
+
+                        <div className="profile-form-buttons">
+                            <button type="submit" disabled={loading}>
+                                {loading ? "Saving..." : "Save Changes"}
+                            </button>
+
+                            <button
+                                type="button"
+                                onClick={handleCancel}
+                                disabled={loading}
+                            >
+                                Cancel
+                            </button>
+                        </div>
+                    </form>
+                )}
+            </div>
+        </div>
+    );
+}
+
+export default StudentProfile;
