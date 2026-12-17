@@ -1,3 +1,4 @@
+
 import AIInterview from "./pages/AIInterview";
 import { Routes, Route } from "react-router-dom";
 import Dashboard from "./pages/Dashboard";
@@ -9,37 +10,45 @@ import SkillGapAnalysis from "./pages/SkillGapAnalysis";
 import LearningRoadmap from "./pages/LearningRoadmap";
 import InterviewHistory from "./pages/InterviewHistory";
 import StudentProfile from "./pages/StudentProfile";
+import ProtectedRoute from "./components/ProtectedRoute";
+import PublicRoute from "./components/PublicRoute";
 function App() {
     return (
         <Routes>
-            <Route path="/" element={<Landing />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/ai-interview" element={<AIInterview />} />
-            <Route
-    path="/interview-session"
-    element={<InterviewSession />}
-/>
-<Route
-    path="/interview-results/:interviewId"
-    element={<InterviewResults />}
-/>
-<Route
-    path="/skill-gap-analysis/:interviewId"
-    element={<SkillGapAnalysis />}
-/>
-<Route
-    path="/learning-roadmap/:interviewId"
-    element={<LearningRoadmap />}
-/>
-<Route
-    path="/interview-history"
-    element={<InterviewHistory />}
-/>
-<Route
-    path="/student-profile"
-    element={<StudentProfile />}
-/>
+           <Route path="/" element={<Landing />} />
+
+<Route element={<PublicRoute />}>
+    <Route path="/login" element={<Login />} />
+</Route>
+
+            <Route element={<ProtectedRoute />}>
+                <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/ai-interview" element={<AIInterview />} />
+                <Route
+                    path="/interview-session"
+                    element={<InterviewSession />}
+                />
+                <Route
+                    path="/interview-results/:interviewId"
+                    element={<InterviewResults />}
+                />
+                <Route
+                    path="/skill-gap-analysis/:interviewId"
+                    element={<SkillGapAnalysis />}
+                />
+                <Route
+                    path="/learning-roadmap/:interviewId"
+                    element={<LearningRoadmap />}
+                />
+                <Route
+                    path="/interview-history"
+                    element={<InterviewHistory />}
+                />
+                <Route
+                    path="/student-profile"
+                    element={<StudentProfile />}
+                />
+            </Route>
         </Routes>
     );
 }

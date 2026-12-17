@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { updateStudentProfile } from "../services/studentService";
+import { changePassword } from "../services/authService";
 import "./StudentProfile.css";
 
 function StudentProfile() {
@@ -22,6 +23,17 @@ function StudentProfile() {
     const [loading, setLoading] = useState(false);
     const [message, setMessage] = useState("");
     const [error, setError] = useState("");
+
+    // Change Password States
+    const [passwordData, setPasswordData] = useState({
+        currentPassword: "",
+        newPassword: "",
+        confirmPassword: ""
+    });
+
+    const [passwordLoading, setPasswordLoading] = useState(false);
+    const [passwordMessage, setPasswordMessage] = useState("");
+    const [passwordError, setPasswordError] = useState("");
 
     const handleChange = (e) => {
         setFormData({
@@ -86,6 +98,54 @@ function StudentProfile() {
             setError(err.message || "Unable to update profile.");
         } finally {
             setLoading(false);
+        }
+    };
+
+    // Handle Password Input
+    const handlePasswordChange = (e) => {
+        setPasswordData({
+            ...passwordData,
+            [e.target.name]: e.target.value
+        });
+    };
+
+    // Submit Change Password Form
+    const handleChangePassword = async (e) => {
+        e.preventDefault();
+
+        setPasswordMessage("");
+        setPasswordError("");
+
+        if (passwordData.newPassword !== passwordData.confirmPassword) {
+            setPasswordError("New password and confirmation do not match.");
+            return;
+        }
+
+        if (passwordData.newPassword.length < 6) {
+            setPasswordError("New password must be at least 6 characters long.");
+            return;
+        }
+
+        setPasswordLoading(true);
+
+        try {
+            await changePassword({
+                currentPassword: passwordData.currentPassword,
+                newPassword: passwordData.newPassword
+            });
+
+            setPasswordMessage("Password changed successfully!");
+
+            setPasswordData({
+                currentPassword: "",
+                newPassword: "",
+                confirmPassword: ""
+            });
+
+        } catch (err) {
+            setPasswordError(err.message || "Unable to change password.");
+        } finally {
+            setPasswordLoading(false);
         }
     };
 
@@ -220,6 +280,87 @@ function StudentProfile() {
                         </div>
                     </form>
                 )}
+            </div>
+
+            {/* Change Password Section */}
+            <div className="profile-card password-card">
+                <h2>Change Password</h2>
+                <p>Update your account password to keep it secure.</p>
+
+                {passwordMessage && (
+                    <p className="profile-success">{passwordMessage}</p>
+                )}
+
+                {passwordError && (
+                    <p className="profile-error">{passwordError}</p>
+                )}
+
+                <form
+                    className="profile-edit-form"
+                    onSubmit={handleChangePassword}
+                >
+                    <label>
+                        Current Password
+                        <input
+                            type="password"
+                            name="currentPassword"
+                            value={passwordData.currentPassword}
+                            onChange={handlePasswordChange}
+                            placeholder="Enter current password"
+                            required
+                        />
+                    </label>
+
+                    <label>
+                        New Password
+                        <input
+                            type="password"
+                            name="newPassword"
+                            value={passwordData.newPassword}
+                            onChange={handlePasswordChange}
+                            placeholder="Enter new password"
+                            minLength="6"
+                            required
+                        />
+                    </label>
+
+                    <label>
+                        Confirm New Password
+                        <input
+                            type="password"
+                            name="confirmPassword"
+                            value={passwordData.confirmPassword}
+                            onChange={handlePasswordChange}
+                            placeholder="Confirm new password"
+                            minLength="6"
+                            required
+                        />
+                    </label>
+
+                    <div className="profile-form-buttons">
+                        <button type="submit" disabled={passwordLoading}>
+                            {passwordLoading
+                                ? "Changing Password..."
+                                : "Change Password"}
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setPasswordData({
+                                    currentPassword: "",
+                                    newPassword: "",
+                                    confirmPassword: ""
+                                });
+                                setPasswordMessage("");
+                                setPasswordError("");
+                            }}
+                            disabled={passwordLoading}
+                        >
+                            Clear
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
     );

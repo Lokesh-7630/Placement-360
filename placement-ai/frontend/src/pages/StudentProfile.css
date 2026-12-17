@@ -224,3 +224,72 @@
         flex-direction: column;
     }
 }
+
+/* Change Password Section */
+
+.password-card {
+    margin-top: 30px;
+    text-align: left;
+}
+
+.password-card h2 {
+    color: #ffffff;
+    margin-bottom: 10px;
+}
+
+.password-card > p {
+    color: #a5a5c5;
+    margin-bottom: 25px;
+}
+
+.password-card .profile-edit-form {
+    width: 100%;
+}
+
+.password-card .profile-edit-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: #c7c7e8;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+.password-card .profile-edit-form input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px 15px;
+    border-radius: 10px;
+    border: 1px solid #37375c;
+    background: #17172b;
+    color: #ffffff;
+    outline: none;
+    transition: 0.3s;
+}
+
+.password-card .profile-edit-form input:focus {
+    border-color: #8b5cf6;
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+}
+
+.password-card .profile-form-buttons button {
+    padding: 12px 22px;
+    border: none;
+    border-radius: 9px;
+    background: #7c3aed;
+    color: white;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.password-card .profile-form-buttons button:hover {
+    background: #6d28d9;
+    transform: translateY(-2px);
+}
+
+.password-card .profile-form-buttons button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}

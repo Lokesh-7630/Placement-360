@@ -21,11 +21,20 @@ function StudentDashboard() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
-    const handleLogout = () => {
-        localStorage.removeItem("token");
-        localStorage.removeItem("user");
-        navigate("/login");
-    };
+   const handleLogout = () => {
+    const confirmLogout = window.confirm(
+        "Are you sure you want to logout from Placement 360?"
+    );
+
+    if (!confirmLogout) {
+        return;
+    }
+
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+
+    navigate("/login", { replace: true });
+};
     const handleMenuClick = async (item) => {
     if (item.path) {
         navigate(item.path);
