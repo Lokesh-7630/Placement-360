@@ -1,4 +1,4 @@
-
+import { apiRequest } from "../services/api";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./AIInterview.css";
@@ -42,7 +42,7 @@ function AIInterview() {
     };
 
     // Start AI Interview
-    
+
 const handleStartInterview = async () => {
     if (!role.trim() || skills.length === 0) {
         alert("Please select a role and at least one skill.");
@@ -60,30 +60,16 @@ const handleStartInterview = async () => {
             return;
         }
 
-        const response = await fetch(
-            "http://localhost:5000/api/interviews/start",
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    Authorization: `Bearer ${token}`
-                },
-                body: JSON.stringify({
-                    role,
-                    skills,
-                    difficulty,
-                    totalQuestions
-                })
-            }
-        );
+        const data = await apiRequest("/interviews/start", {
+            method: "POST",
+            body: JSON.stringify({
+                role,
+                skills,
+                difficulty,
+                totalQuestions
+            })
+        });
 
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(data.message || "Failed to start interview.");
-        }
-
-        // Open the actual interview session
         navigate("/interview-session", {
             state: {
                 interviewId: data.interviewId,
@@ -100,6 +86,7 @@ const handleStartInterview = async () => {
         setLoading(false);
     }
 };
+
 
 
     return (

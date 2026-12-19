@@ -1,4 +1,4 @@
-
+import { apiRequest } from "../services/api";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./StudentDashboard.css";
@@ -70,50 +70,47 @@ function StudentDashboard() {
 };
 
     useEffect(() => {
-        const fetchDashboard = async () => {
-            try {
-                const token = localStorage.getItem("token");
+        
+const fetchDashboard = async () => {
+    try {
+        const token = localStorage.getItem("token");
 
-                if (!token) {
-                    navigate("/login");
-                    return;
-                }
+        if (!token) {
+            navigate("/login");
+            return;
+        }
 
-                const response = await fetch(
-                    "http://localhost:5000/api/students/me/dashboard",
-                    {
-                        method: "GET",
-                        headers: {
-                            Authorization: `Bearer ${token}`
-                        }
-                    }
-                );
+        const data = await apiRequest("/students/me/dashboard");
 
-                const data = await response.json();
+        if (!data.success) {
+            throw new Error(
+                data.message || "Failed to load dashboard."
+            );
+        }
 
-                if (!response.ok || !data.success) {
-                    throw new Error(
-                        data.message || "Failed to load dashboard."
-                    );
-                }
+        setStudent(data.student);
+        setDashboard(data.dashboard);
+        setRecentInterviews(data.recentInterviews || []);
 
-                setStudent(data.student);
-                setDashboard(data.dashboard);
-                setRecentInterviews(data.recentInterviews || []);
+        localStorage.setItem(
+            "user",
+            JSON.stringify({
+                ...JSON.parse(localStorage.getItem("user") || "{}"),
+                ...data.student
+            })
+        );
 
-                localStorage.setItem("user", JSON.stringify({
-                    ...JSON.parse(localStorage.getItem("user") || "{}"),
-                    ...data.student
-                }));
+    } catch (err) {
+        setError(err.message);
+    } finally {
+        setLoading(false);
+    }
+};
 
-            } catch (err) {
-                setError(err.message);
-            } finally {
-                setLoading(false);
-            }
-        };
+fetchDashboard();
 
-        fetchDashboard();
+
+        
     }, [navigate]);
 
 const menuItems = [

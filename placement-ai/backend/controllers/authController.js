@@ -2,7 +2,7 @@
 import Student from "../models/Student.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-
+import { createHash } from "crypto";
 
 // Student Registration
 export const registerStudent = async (req, res) => {
@@ -221,6 +221,68 @@ export const changePassword = async (req, res) => {
         return res.status(500).json({
             success: false,
             message: "Failed to change password."
+        });
+    }
+};
+
+export const setStudentPassword = async (req, res) => {
+    try {
+        const { token, password } = req.body;
+
+        if (!token || !password) {
+            return res.status(400).json({
+                success: false,
+                message: "Token and password are required."
+            });
+        }
+
+        if (password.length < 6) {
+            return res.status(400).json({
+                success: false,
+                message: "Password must be at least 6 characters long."
+            });
+        }
+
+        // Hash the received token
+        const tokenHash = createHash("sha256")
+            .update(token)
+            .digest("hex");
+
+        // Find student with a valid, unexpired invitation
+        const student = await Student.findOne({
+            activationTokenHash: tokenHash,
+            activationTokenExpires: { $gt: new Date() },
+            role: "student",
+            isActive: true
+        }).select("+activationTokenHash +activationTokenExpires +password");
+
+        if (!student) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid or expired activation link."
+            });
+        }
+
+        // Set student password
+        student.password = await bcrypt.hash(password, 10);
+
+        // Make invitation token unusable
+        student.activationTokenHash = undefined;
+        student.activationTokenExpires = undefined;
+
+        await student.save();
+
+        return res.status(200).json({
+            success: true,
+            message: "Password created successfully. You can now log in."
+        });
+
+    } catch (error) {
+        console.error("Set Student Password Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to set password."
         });
     }
 };

@@ -4,7 +4,8 @@ import express from "express";
 import {
     registerStudent,
     loginUser,
-    changePassword
+    changePassword,
+    setStudentPassword
 } from "../controllers/authController.js";
 
 import { protect, authorize } from "../middleware/authMiddleware.js";
@@ -16,6 +17,9 @@ router.post("/register", registerStudent);
 
 // Login
 router.post("/login", loginUser);
+
+// Set password using invitation token
+router.post("/set-password", setStudentPassword);
 
 // Verify logged-in user
 router.get("/profile", protect, (req, res) => {

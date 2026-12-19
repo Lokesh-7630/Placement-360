@@ -1,4 +1,4 @@
-
+import { apiRequest } from "../services/api";
 import { useState } from "react";
 import "./Login.css";
 import { useNavigate } from "react-router-dom";
@@ -11,52 +11,39 @@ function Login() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
+    
+const handleSubmit = async (e) => {
+    e.preventDefault();
 
-        setError("");
-        setLoading(true);
+    setError("");
+    setLoading(true);
 
-        try {
-            const response = await fetch(
-                "http://localhost:5000/api/auth/login",
-                {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({
-                        email,
-                        password
-                    })
-                }
+    try {
+        const data = await apiRequest("/auth/login", {
+            method: "POST",
+            body: JSON.stringify({
+                email,
+                password
+            })
+        });
+
+        if (data.user.role !== role) {
+            throw new Error(
+                "Your account does not belong to the selected role."
             );
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.message || "Login failed");
-            }
-
-            if (data.user.role !== role) {
-                throw new Error(
-                    "Your account does not belong to the selected role."
-                );
-            }
-
-            localStorage.setItem("token", data.token);
-            localStorage.setItem(
-                "user",
-                JSON.stringify(data.user)
-            );
-
-navigate("/dashboard"); 
-        } catch (err) {
-            setError(err.message);
-        } finally {
-            setLoading(false);
         }
-    };
+
+        localStorage.setItem("token", data.token);
+        localStorage.setItem("user", JSON.stringify(data.user));
+
+        navigate("/dashboard");
+    } catch (err) {
+        setError(err.message);
+    } finally {
+        setLoading(false);
+    }
+};
+
 
     return (
         <div className="login-page">

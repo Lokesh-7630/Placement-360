@@ -1,26 +1,29 @@
-
+import Interview from "../models/Interview.js";
 import ExcelJS from "exceljs";
 import Student from "../models/Student.js";
-
+import { randomBytes, createHash } from "crypto";
+import { sendInvitationEmail } from "../config/emailService.js";
 // Bulk import students from Excel
+
 export const importStudents = async (req, res) => {
     try {
         if (!req.file) {
             return res.status(400).json({
-                message: "Please upload an Excel file"
+                success: false,
+                message: "Please upload an Excel file."
             });
         }
 
         // Read Excel file
         const workbook = new ExcelJS.Workbook();
-
         await workbook.xlsx.load(req.file.buffer);
 
         const worksheet = workbook.worksheets[0];
 
-        if (!worksheet) {
+        if (!worksheet || worksheet.rowCount < 2) {
             return res.status(400).json({
-                message: "Excel worksheet is empty"
+                success: false,
+                message: "Excel file contains no student data."
             });
         }
 
@@ -28,7 +31,11 @@ export const importStudents = async (req, res) => {
         const headers = {};
 
         worksheet.getRow(1).eachCell((cell, colNumber) => {
-            headers[String(cell.value).trim().toLowerCase()] = colNumber;
+            const header = cell.text.trim().toLowerCase();
+
+            if (header) {
+                headers[header] = colNumber;
+            }
         });
 
         const requiredColumns = [
@@ -44,7 +51,8 @@ export const importStudents = async (req, res) => {
 
         if (missingColumns.length > 0) {
             return res.status(400).json({
-                message: "Missing required Excel columns",
+                success: false,
+                message: "Missing required Excel columns.",
                 missingColumns
             });
         }
@@ -53,62 +61,65 @@ export const importStudents = async (req, res) => {
         const errors = [];
         const seenEmails = new Set();
 
-        // Process student rows
+        // Process Excel rows
         for (let rowNumber = 2; rowNumber <= worksheet.rowCount; rowNumber++) {
             const row = worksheet.getRow(rowNumber);
 
             const name = row.getCell(headers.name).text.trim();
             const email = row.getCell(headers.email).text.trim().toLowerCase();
             const branch = row.getCell(headers.branch).text.trim();
+
             const graduationYear = Number(
-                row.getCell(headers.graduationyear).value
+                row.getCell(headers.graduationyear).text.trim()
             );
 
-            const skillsColumn = headers.skills;
-            const skillsValue = skillsColumn
-                ? row.getCell(skillsColumn).text.trim()
+            const skillsValue = headers.skills
+                ? row.getCell(headers.skills).text.trim()
                 : "";
 
-            if (!name && !email && !branch && !skillsValue) {
+            // Skip completely empty rows
+            if (!name && !email && !branch && !skillsValue &&
+                !row.getCell(headers.graduationyear).text.trim()) {
                 continue;
             }
 
-            if (!name || !email || !branch || !graduationYear) {
+            // Required fields validation
+            if (!name || !email || !branch ||
+                !Number.isInteger(graduationYear)) {
                 errors.push({
                     row: rowNumber,
                     email,
-                    message: "Required student details are missing"
+                    message: "Required student details are missing or invalid."
                 });
                 continue;
             }
 
+            // Email validation
             if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
                 errors.push({
                     row: rowNumber,
                     email,
-                    message: "Invalid email address"
+                    message: "Invalid email address."
                 });
                 continue;
             }
 
-            if (
-                !Number.isInteger(graduationYear) ||
-                graduationYear < 2000 ||
-                graduationYear > 2100
-            ) {
+            // Graduation year validation
+            if (graduationYear < 2000 || graduationYear > 2100) {
                 errors.push({
                     row: rowNumber,
                     email,
-                    message: "Invalid graduation year"
+                    message: "Graduation year must be between 2000 and 2100."
                 });
                 continue;
             }
 
+            // Duplicate email in Excel
             if (seenEmails.has(email)) {
                 errors.push({
                     row: rowNumber,
                     email,
-                    message: "Duplicate email in Excel file"
+                    message: "Duplicate email in Excel file."
                 });
                 continue;
             }
@@ -128,7 +139,7 @@ export const importStudents = async (req, res) => {
             });
         }
 
-        // Check existing students in MongoDB
+        // Check duplicate emails in MongoDB
         const emails = validStudents.map(student => student.email);
 
         const existingStudents = await Student.find({
@@ -143,7 +154,7 @@ export const importStudents = async (req, res) => {
             if (existingEmails.has(student.email)) {
                 errors.push({
                     email: student.email,
-                    message: "Email already exists in database"
+                    message: "Email already exists in database."
                 });
                 return false;
             }
@@ -151,22 +162,50 @@ export const importStudents = async (req, res) => {
             return true;
         });
 
-        // Save valid students
+        // Bulk insert with partial failure handling
         let importedCount = 0;
 
         if (newStudents.length > 0) {
-            const result = await Student.insertMany(
-                newStudents,
-                { ordered: false }
-            );
+            const operations = newStudents.map(student => ({
+                insertOne: {
+                    document: student
+                }
+            }));
 
-            importedCount = result.length;
+            try {
+                const result = await Student.bulkWrite(
+                    operations,
+                    { ordered: false }
+                );
+
+                importedCount = result.insertedCount;
+
+            } catch (error) {
+                // Some records may have been inserted successfully
+                importedCount = error.result?.insertedCount || 0;
+
+                if (error.writeErrors) {
+                    error.writeErrors.forEach(writeError => {
+                        const student = newStudents[writeError.index];
+
+                        errors.push({
+                            email: student?.email || "",
+                            message: writeError.errmsg ||
+                                "Failed to insert student."
+                        });
+                    });
+                } else {
+                    throw error;
+                }
+            }
         }
 
         return res.status(200).json({
-            message: "Excel import completed",
+            success: true,
+            message: "Excel import completed.",
             summary: {
                 totalRows: worksheet.rowCount - 1,
+                validRecords: validStudents.length,
                 imported: importedCount,
                 skipped: errors.length
             },
@@ -177,7 +216,452 @@ export const importStudents = async (req, res) => {
         console.error("Excel import error:", error);
 
         return res.status(500).json({
-            message: "Failed to import students"
+            success: false,
+            message: "Failed to import students."
         });
     }
 };
+
+export const getPlacementDashboardStats = async (req, res) => {
+    try {
+        const totalStudents = await Student.countDocuments({
+            role: "student"
+        });
+
+        const activeStudents = await Student.countDocuments({
+            role: "student",
+            isActive: true
+        });
+
+        const inactiveStudents = await Student.countDocuments({
+            role: "student",
+            isActive: false
+        });
+
+        const branchStats = await Student.aggregate([
+            {
+                $match: {
+                    role: "student"
+                }
+            },
+            {
+                $group: {
+                    _id: "$branch",
+                    count: { $sum: 1 }
+                }
+            },
+            {
+                $sort: { count: -1 }
+            }
+        ]);
+
+        const graduationYearStats = await Student.aggregate([
+            {
+                $match: {
+                    role: "student"
+                }
+            },
+            {
+                $group: {
+                    _id: "$graduationYear",
+                    count: { $sum: 1 }
+                }
+            },
+            {
+                $sort: { _id: 1 }
+            }
+        ]);
+
+        res.status(200).json({
+            success: true,
+            stats: {
+                totalStudents,
+                activeStudents,
+                inactiveStudents,
+                branchStats,
+                graduationYearStats
+            }
+        });
+
+    } catch (error) {
+        console.error("Placement dashboard stats error:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Failed to fetch placement dashboard statistics."
+        });
+    }
+};
+// Get students with search and filters
+
+export const getPlacementStudents = async (req, res) => {
+    try {
+        const {
+            search,
+            branch,
+            graduationYear,
+            isActive
+        } = req.query;
+
+        // Pagination
+        const page = Math.max(1, parseInt(req.query.page) || 1);
+        const limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 10));
+        const skip = (page - 1) * limit;
+
+        // Base filter
+        const filter = {
+            role: "student"
+        };
+
+        // Search by name or email
+        if (search) {
+            filter.$or = [
+                { name: { $regex: search, $options: "i" } },
+                { email: { $regex: search, $options: "i" } }
+            ];
+        }
+
+        // Filter by branch
+        if (branch) {
+            filter.branch = branch;
+        }
+
+        // Filter by graduation year
+        if (graduationYear) {
+            filter.graduationYear = Number(graduationYear);
+        }
+
+        // Filter by activation status
+        if (isActive !== undefined) {
+            filter.isActive = isActive === "true";
+        }
+
+        // Get total matching students
+        const totalStudents = await Student.countDocuments(filter);
+
+        // Fetch current page
+        const students = await Student.find(filter)
+            .select("-password -activationTokenHash -activationTokenExpires")
+            .sort({ name: 1 })
+            .skip(skip)
+            .limit(limit);
+
+        res.status(200).json({
+            success: true,
+            pagination: {
+                totalStudents,
+                currentPage: page,
+                totalPages: Math.ceil(totalStudents / limit),
+                pageSize: limit
+            },
+            count: students.length,
+            students
+        });
+
+    } catch (error) {
+        console.error("Placement students error:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Failed to fetch students."
+        });
+    }
+};
+
+// Activate or deactivate a student account
+
+export const updateStudentStatus = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { isActive } = req.body;
+
+        if (typeof isActive !== "boolean") {
+            return res.status(400).json({
+                success: false,
+                message: "isActive must be true or false"
+            });
+        }
+
+        const student = await Student.findById(id).select("+password");
+
+        if (!student || student.role !== "student") {
+            return res.status(404).json({
+                success: false,
+                message: "Student not found"
+            });
+        }
+
+        // Deactivate student and invalidate pending invitation
+        if (!isActive) {
+            student.isActive = false;
+            student.activationTokenHash = undefined;
+            student.activationTokenExpires = undefined;
+
+            await student.save();
+
+            return res.status(200).json({
+                success: true,
+                message: "Student account deactivated successfully",
+                student: {
+                    id: student._id,
+                    name: student.name,
+                    email: student.email,
+                    isActive: student.isActive
+                }
+            });
+        }
+
+        // Activate student
+        const previousStatus = student.isActive;
+        student.isActive = true;
+
+        // Students who already have passwords don't need invitations
+        if (student.password) {
+            student.activationTokenHash = undefined;
+            student.activationTokenExpires = undefined;
+
+            await student.save();
+
+            return res.status(200).json({
+                success: true,
+                message: "Student account activated successfully",
+                student: {
+                    id: student._id,
+                    name: student.name,
+                    email: student.email,
+                    isActive: student.isActive
+                }
+            });
+        }
+
+        // Check frontend URL configuration
+        const frontendUrl = process.env.FRONTEND_URL?.replace(/\/+$/, "");
+
+        if (!frontendUrl) {
+            return res.status(500).json({
+                success: false,
+                message: "Frontend URL is not configured."
+            });
+        }
+
+        // Generate secure invitation token
+        const activationToken = randomBytes(32).toString("hex");
+
+        const tokenHash = createHash("sha256")
+            .update(activationToken)
+            .digest("hex");
+
+        student.activationTokenHash = tokenHash;
+        student.activationTokenExpires =
+            new Date(Date.now() + 24 * 60 * 60 * 1000);
+
+        await student.save();
+
+        // Generate password setup link
+        const activationUrl =
+            `${frontendUrl}/set-password?token=${activationToken}`;
+
+        try {
+            await sendInvitationEmail({
+                email: student.email,
+                name: student.name,
+                activationUrl
+            });
+        } catch (emailError) {
+            // Restore previous status if email delivery fails
+            student.isActive = previousStatus;
+            student.activationTokenHash = undefined;
+            student.activationTokenExpires = undefined;
+
+            await student.save();
+
+            return res.status(500).json({
+                success: false,
+                message: "Student invitation email could not be sent. Please try again."
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Student activated and invitation email sent successfully!",
+            student: {
+                id: student._id,
+                name: student.name,
+                email: student.email,
+                isActive: student.isActive
+            }
+        });
+
+    } catch (error) {
+        console.error("Student status update error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to update student status"
+        });
+    }
+};
+
+export async function getStudentPerformanceAnalytics(req, res) {
+    try {
+        const totalInterviews = await Interview.countDocuments();
+
+        const completedInterviews = await Interview.countDocuments({
+            completed: true
+        });
+
+        const pendingInterviews = await Interview.countDocuments({
+            completed: false
+        });
+
+        const scoreStats = await Interview.aggregate([
+            {
+                $match: {
+                    completed: true,
+                    averageScore: { $gt: 0 }
+                }
+            },
+            {
+                $group: {
+                    _id: null,
+                    averageScore: { $avg: "$averageScore" },
+                    highestScore: { $max: "$averageScore" }
+                }
+            }
+        ]);
+
+        return res.status(200).json({
+            success: true,
+            analytics: {
+                totalInterviews,
+                completedInterviews,
+                pendingInterviews,
+                overallAverageScore: scoreStats[0]?.averageScore || 0,
+                highestScore: scoreStats[0]?.highestScore || 0
+            }
+        });
+    } catch (error) {
+        console.error("Performance Analytics Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to fetch performance analytics.",
+            error: error.message
+        });
+    }
+}
+
+export async function getTopPerformingStudents(req, res) {
+    try {
+        const topStudents = await Interview.aggregate([
+            {
+                $match: {
+                    completed: true,
+                    averageScore: { $gt: 0 }
+                }
+            },
+            {
+                $group: {
+                    _id: "$studentId",
+                    averageScore: { $avg: "$averageScore" },
+                    completedInterviews: { $sum: 1 }
+                }
+            },
+            {
+                $sort: {
+                    averageScore: -1
+                }
+            },
+            {
+                $limit: 10
+            },
+            {
+                $lookup: {
+                    from: "students",
+                    localField: "_id",
+                    foreignField: "_id",
+                    as: "student"
+                }
+            },
+            {
+                $unwind: "$student"
+            },
+            {
+                $project: {
+                    _id: 1,
+                    name: "$student.name",
+                    email: "$student.email",
+                    branch: "$student.branch",
+                    averageScore: 1,
+                    completedInterviews: 1
+                }
+            }
+        ]);
+
+        return res.status(200).json({
+            success: true,
+            count: topStudents.length,
+            topStudents
+        });
+
+    } catch (error) {
+        console.error("Top Students Analytics Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to fetch top performing students.",
+            error: error.message
+        });
+    }
+}
+
+export async function getBranchPerformanceAnalytics(req, res) {
+    try {
+        const branchAnalytics = await Interview.aggregate([
+            {
+                $match: {
+                    completed: true,
+                    averageScore: { $gt: 0 }
+                }
+            },
+            {
+                $lookup: {
+                    from: "students",
+                    localField: "studentId",
+                    foreignField: "_id",
+                    as: "student"
+                }
+            },
+            {
+                $unwind: "$student"
+            },
+            {
+                $group: {
+                    _id: "$student.branch",
+                    totalInterviews: { $sum: 1 },
+                    averageScore: { $avg: "$averageScore" },
+                    highestScore: { $max: "$averageScore" }
+                }
+            },
+            {
+                $sort: {
+                    averageScore: -1
+                }
+            }
+        ]);
+
+        return res.status(200).json({
+            success: true,
+            branches: branchAnalytics
+        });
+
+    } catch (error) {
+        console.error("Branch Performance Analytics Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to fetch branch performance analytics.",
+            error: error.message
+        });
+    }
+}

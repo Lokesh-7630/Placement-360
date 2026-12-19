@@ -1,4 +1,4 @@
-
+import PlacementOfficerDashboard from "./pages/PlacementOfficerDashboard";
 import AIInterview from "./pages/AIInterview";
 import { Routes, Route } from "react-router-dom";
 import Dashboard from "./pages/Dashboard";
@@ -12,6 +12,9 @@ import InterviewHistory from "./pages/InterviewHistory";
 import StudentProfile from "./pages/StudentProfile";
 import ProtectedRoute from "./components/ProtectedRoute";
 import PublicRoute from "./components/PublicRoute";
+import PlacementStudents from "./pages/PlacementStudents";
+import StudentPerformanceAnalytics from "./pages/StudentPerformanceAnalytics";
+import SetStudentPassword from "./pages/SetStudentPassword";
 function App() {
     return (
         <Routes>
@@ -21,6 +24,7 @@ function App() {
     <Route path="/login" element={<Login />} />
 </Route>
 
+
             <Route element={<ProtectedRoute />}>
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/ai-interview" element={<AIInterview />} />
@@ -28,6 +32,29 @@ function App() {
                     path="/interview-session"
                     element={<InterviewSession />}
                 />
+                <Route element={
+    <ProtectedRoute allowedRoles={["placementOfficer", "admin"]}
+    
+     />
+}
+>
+    <Route
+    path="/set-password"
+    element={<SetStudentPassword />}
+/>
+    <Route
+    path="/placement-analytics"
+    element={<StudentPerformanceAnalytics />}
+/>
+    <Route
+        path="/placement-dashboard"
+        element={<PlacementOfficerDashboard />}
+    />
+</Route>
+<Route
+    path="/placement-students"
+    element={<PlacementStudents />}
+/>
                 <Route
                     path="/interview-results/:interviewId"
                     element={<InterviewResults />}

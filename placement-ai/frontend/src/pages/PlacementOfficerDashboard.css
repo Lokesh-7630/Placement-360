@@ -1,0 +1,65 @@
+
+.placement-dashboard {
+    padding: 30px;
+    background: #f5f7fb;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+}
+
+.placement-dashboard h1 {
+    color: #1e293b;
+    margin-bottom: 10px;
+}
+
+.placement-dashboard p {
+    color: #64748b;
+    margin-bottom: 30px;
+}
+
+.stats-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 35px;
+}
+
+.stat-card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.stat-card h3 {
+    color: #64748b;
+    font-size: 16px;
+    margin-bottom: 15px;
+}
+
+.stat-card h2 {
+    color: #2563eb;
+    font-size: 32px;
+    margin: 0;
+}
+
+.placement-dashboard ul {
+    background: white;
+    padding: 20px 40px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+.placement-dashboard li {
+    padding: 8px 0;
+    color: #334155;
+}
+
+@media (max-width: 768px) {
+    .stats-container {
+        grid-template-columns: 1fr;
+    }
+
+    .placement-dashboard {
+        padding: 20px;
+    }
+}

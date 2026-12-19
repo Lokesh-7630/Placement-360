@@ -1,0 +1,254 @@
+
+import { useEffect, useState } from "react";
+import { apiRequest } from "../services/api";
+import StudentImport from "../components/StudentImport";
+import "./PlacementStudents.css";
+
+const PlacementStudents = () => {
+    const [students, setStudents] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+    const [search, setSearch] = useState("");
+    const [statusFilter, setStatusFilter] = useState("all");
+    const [page, setPage] = useState(1);
+    const [pagination, setPagination] = useState(null);
+    const [branchFilter, setBranchFilter] = useState("");
+    const [yearFilter, setYearFilter] = useState("");
+
+    const fetchStudents = async () => {
+        try {
+            setLoading(true);
+            setError("");
+
+            const params = new URLSearchParams({
+                page: page.toString(),
+                limit: "10",
+                search,
+                branch: branchFilter,
+                graduationYear: yearFilter,
+                isActive:
+                    statusFilter === "all"
+                        ? ""
+                        : statusFilter === "active"
+                            ? "true"
+                            : "false"
+            });
+
+            const data = await apiRequest(
+                `/placement/students?${params.toString()}`
+            );
+
+            setStudents(data.students || []);
+            setPagination(data.pagination || null);
+        } catch (err) {
+            setError(err.message);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleStatusChange = async (studentId, currentStatus) => {
+        try {
+            const data = await apiRequest(
+                `/placement/students/${studentId}/status`,
+                {
+                    method: "PATCH",
+                    body: JSON.stringify({
+                        isActive: !currentStatus
+                    })
+                }
+            );
+
+            alert(data.message || "Student status updated successfully!");
+
+            fetchStudents();
+        } catch (err) {
+            alert(err.message);
+        }
+    };
+
+    useEffect(() => {
+        fetchStudents();
+    }, [page, search, statusFilter, branchFilter, yearFilter]);
+
+    if (loading) {
+        return <h2 className="analytics-loading">Loading students...</h2>;
+    }
+
+    if (error) {
+        return <p className="analytics-error">{error}</p>;
+    }
+
+    return (
+        <div className="placement-students-page">
+
+            <header className="students-header">
+                <h1>Student Management</h1>
+                <p>View, search, filter, and manage registered students.</p>
+            </header>
+
+            <section className="students-section">
+                <StudentImport
+                    onImportSuccess={() => {
+                        setPage(1);
+                        fetchStudents();
+                    }}
+                />
+            </section>
+
+            <section className="students-section">
+
+                <h2>Student Directory</h2>
+
+                <div className="students-filter-bar">
+
+                    <input
+                        type="text"
+                        placeholder="Search by name or email..."
+                        value={search}
+                        onChange={(e) => {
+                            setSearch(e.target.value);
+                            setPage(1);
+                        }}
+                    />
+
+                    <select
+                        value={statusFilter}
+                        onChange={(e) => {
+                            setStatusFilter(e.target.value);
+                            setPage(1);
+                        }}
+                    >
+                        <option value="all">All Students</option>
+                        <option value="active">Active Students</option>
+                        <option value="inactive">Inactive Students</option>
+                    </select>
+
+                    <select
+                        value={branchFilter}
+                        onChange={(e) => {
+                            setBranchFilter(e.target.value);
+                            setPage(1);
+                        }}
+                    >
+                        <option value="">All Branches</option>
+                        <option value="CSE">CSE</option>
+                        <option value="IT">IT</option>
+                        <option value="ENTC">ENTC</option>
+                        <option value="Mechanical">Mechanical</option>
+                        <option value="Electrical">Electrical</option>
+                    </select>
+
+                    <select
+                        value={yearFilter}
+                        onChange={(e) => {
+                            setYearFilter(e.target.value);
+                            setPage(1);
+                        }}
+                    >
+                        <option value="">All Graduation Years</option>
+                        <option value="2026">2026</option>
+                        <option value="2027">2027</option>
+                        <option value="2028">2028</option>
+                        <option value="2029">2029</option>
+                    </select>
+
+                </div>
+
+                {students.length === 0 ? (
+                    <p>No students found.</p>
+                ) : (
+                    <div className="students-table-container">
+                        <table className="students-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Branch</th>
+                                    <th>Graduation Year</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {students.map((student) => (
+                                    <tr key={student._id}>
+                                        <td>{student.name}</td>
+                                        <td>{student.email}</td>
+                                        <td>{student.branch || "N/A"}</td>
+                                        <td>{student.graduationYear || "N/A"}</td>
+
+                                        <td>
+                                            <span
+                                                className={`student-status ${
+                                                    student.isActive
+                                                        ? "active"
+                                                        : "inactive"
+                                                }`}
+                                            >
+                                                {student.isActive
+                                                    ? "Active"
+                                                    : "Inactive"}
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <button
+                                                className={`student-action-btn ${
+                                                    student.isActive
+                                                        ? "deactivate"
+                                                        : ""
+                                                }`}
+                                                onClick={() =>
+                                                    handleStatusChange(
+                                                        student._id,
+                                                        student.isActive
+                                                    )
+                                                }
+                                            >
+                                                {student.isActive
+                                                    ? "Deactivate"
+                                                    : "Activate"}
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+
+                        </table>
+                    </div>
+                )}
+
+                {pagination && (
+                    <div className="students-pagination">
+
+                        <button
+                            onClick={() => setPage(page - 1)}
+                            disabled={page === 1}
+                        >
+                            Previous
+                        </button>
+
+                        <span>
+                            Page {pagination.currentPage} of {pagination.totalPages}
+                        </span>
+
+                        <button
+                            onClick={() => setPage(page + 1)}
+                            disabled={page >= pagination.totalPages}
+                        >
+                            Next
+                        </button>
+
+                    </div>
+                )}
+
+            </section>
+
+        </div>
+    );
+};
+
+export default PlacementStudents;
