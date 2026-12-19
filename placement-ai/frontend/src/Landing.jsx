@@ -86,7 +86,7 @@ function App() {
         </div>
 
         <div className="nav-actions">
-          <button className="login-btn">Login</button>
+          <button className="login-btn" onClick={() => navigate("/login")}>Login</button>
           <button className="primary-btn "onClick={() => navigate("/login")}>
             Get Started <ArrowRight size={16} />
           </button>
@@ -120,7 +120,7 @@ function App() {
             </p>
 
             <div className="hero-actions">
-              <button className="primary-btn hero-btn">
+              <button className="primary-btn hero-btn" onClick={() => navigate("/login")}>
                 Start Your Journey <ArrowRight size={18} />
               </button>
               <a href="#features" className="secondary-btn">
@@ -232,7 +232,7 @@ function App() {
             <h2>Ready to Take Your Placement Preparation to the Next Level?</h2>
             <p>Build confidence. Improve your skills. Prepare for success.</p>
           </div>
-          <button className="primary-btn">
+          <button className="primary-btn" onClick={() => navigate("/login")}>
             Get Started <ArrowRight size={18} />
           </button>
         </section>
