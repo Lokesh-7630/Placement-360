@@ -1,13 +1,8 @@
-
-import { Navigate, Outlet } from "react-router-dom";
+import { Outlet } from "react-router-dom";
 
 function PublicRoute() {
-    const token = localStorage.getItem("token");
-
-    if (token) {
-        return <Navigate to="/dashboard" replace />;
-    }
-
+    // Keep public pages such as Login accessible even when a token
+    // exists in localStorage. ProtectedRoute still guards dashboards.
     return <Outlet />;
 }
 
