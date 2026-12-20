@@ -10,7 +10,8 @@ import {
     createFaculty,
     getFaculty,
     updateFaculty,
-    getFacultyDashboard
+    getFacultyDashboard,
+    getFacultyStudentPerformance
 } from "../controllers/placementController.js";
 import { protect, authorize } from "../middleware/authMiddleware.js";
 import upload from "../middleware/uploadMiddleware.js";
@@ -29,5 +30,6 @@ router.post("/faculty", protect, authorize("placementOfficer", "admin"), createF
 router.get("/faculty", protect, authorize("placementOfficer", "admin"), getFaculty);
 router.patch("/faculty/:id", protect, authorize("placementOfficer", "admin"), updateFaculty);
 router.get("/faculty/dashboard", protect, authorize("faculty"), getFacultyDashboard);
+router.get("/faculty/students/:studentId/performance", protect, authorize("faculty"), getFacultyStudentPerformance);
 
 export default router;
