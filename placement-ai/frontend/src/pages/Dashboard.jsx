@@ -1,17 +1,11 @@
 import { Navigate } from "react-router-dom";
-import { Construction } from "lucide-react";
 import StudentDashboard from "./StudentDashboard";
-import AppShell from "../components/layout/AppShell";
-
-const ROLE_TITLES = {
-    faculty: "Faculty Dashboard",
-    placementOfficer: "Placement Officer Dashboard"
-};
+import PlacementOfficerDashboard from "./PlacementOfficerDashboard";
 
 function Dashboard() {
     let user = null;
     try {
-        user = JSON.parse(localStorage.getItem("user"));
+        user = JSON.parse(localStorage.getItem("user") || "null");
     } catch {
         user = null;
     }
@@ -24,23 +18,15 @@ function Dashboard() {
         return <StudentDashboard />;
     }
 
-    const portalTitle = ROLE_TITLES[user.role] || `${user.role} Dashboard`;
+    if (user.role === "faculty") {
+        return <Navigate to="/faculty-dashboard" replace />;
+    }
 
-    return (
-        <AppShell title={portalTitle} showStudentNav={false}>
-            <div className="ui-state-box">
-                <div className="ui-state-icon">
-                    <Construction size={24} />
-                </div>
-                <span className="ui-badge ui-badge-brand">Coming Soon</span>
-                <h2>Welcome, {user.name}!</h2>
-                <p>
-                    The {portalTitle} is currently under development. You can safely
-                    log out using the sidebar or switch themes in the top bar.
-                </p>
-            </div>
-        </AppShell>
-    );
+    if (user.role === "placementOfficer" || user.role === "admin") {
+        return <PlacementOfficerDashboard />;
+    }
+
+    return <Navigate to="/login" replace />;
 }
 
 export default Dashboard;

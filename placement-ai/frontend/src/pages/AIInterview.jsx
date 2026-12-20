@@ -12,6 +12,7 @@ import {
     Sparkles
 } from "lucide-react";
 
+import { apiRequest } from "../services/api";
 import AppShell from "../components/layout/AppShell";
 import "./AIInterview.css";
 
@@ -67,28 +68,15 @@ function AIInterview() {
                 return;
             }
 
-            const response = await fetch(
-                "http://localhost:5000/api/interviews/start",
-                {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        Authorization: `Bearer ${token}`
-                    },
-                    body: JSON.stringify({
-                        role,
-                        skills,
-                        difficulty,
-                        totalQuestions
-                    })
-                }
-            );
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.message || "Failed to start interview.");
-            }
+            const data = await apiRequest("/interviews/start", {
+                method: "POST",
+                body: JSON.stringify({
+                    role,
+                    skills,
+                    difficulty,
+                    totalQuestions
+                })
+            });
 
             toast.success("Interview session ready!");
 

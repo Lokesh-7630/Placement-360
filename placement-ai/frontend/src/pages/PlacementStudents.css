@@ -1,0 +1,175 @@
+
+.placement-students-page {
+    min-height: 100vh;
+    padding: 32px;
+    background: #f4f7fb;
+    color: #1e293b;
+    font-family: "Inter", "Segoe UI", sans-serif;
+}
+
+.students-header {
+    margin-bottom: 28px;
+}
+
+.students-header h1 {
+    font-size: 30px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.students-header p {
+    color: #64748b;
+    font-size: 15px;
+}
+
+.students-section {
+    margin-bottom: 30px;
+    background: #ffffff;
+    padding: 24px;
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+}
+
+.students-section h2 {
+    font-size: 21px;
+    margin-bottom: 20px;
+}
+
+.students-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.students-filter-bar input,
+.students-filter-bar select {
+    padding: 11px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    min-width: 180px;
+}
+
+.students-filter-bar input:focus,
+.students-filter-bar select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.students-table-container {
+    overflow-x: auto;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+}
+
+.students-table {
+    width: 100%;
+    min-width: 750px;
+    border-collapse: collapse;
+}
+
+.students-table th {
+    background: #1e293b;
+    color: white;
+    padding: 16px;
+    text-align: left;
+    font-size: 14px;
+}
+
+.students-table td {
+    padding: 15px 16px;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 14px;
+}
+
+.students-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.student-status {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.student-status.active {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.student-status.inactive {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.student-action-btn {
+    border: none;
+    padding: 9px 14px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: 600;
+    background: #2563eb;
+    color: white;
+}
+
+.student-action-btn:hover {
+    background: #1d4ed8;
+}
+
+.student-action-btn.deactivate {
+    background: #dc2626;
+}
+
+.student-action-btn.deactivate:hover {
+    background: #b91c1c;
+}
+
+.students-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+    margin-top: 24px;
+}
+
+.students-pagination button {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 8px;
+    background: #2563eb;
+    color: white;
+    cursor: pointer;
+}
+
+.students-pagination button:disabled {
+    background: #cbd5e1;
+    cursor: not-allowed;
+}
+
+@media (max-width: 700px) {
+    .placement-students-page {
+        padding: 18px;
+    }
+
+    .students-section {
+        padding: 16px;
+    }
+
+    .students-header h1 {
+        font-size: 24px;
+    }
+
+    .students-filter-bar {
+        flex-direction: column;
+    }
+
+    .students-filter-bar input,
+    .students-filter-bar select {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}

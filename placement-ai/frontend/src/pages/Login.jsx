@@ -12,6 +12,7 @@ import {
     ShieldCheck
 } from "lucide-react";
 
+import { apiRequest } from "../services/api";
 import BrandLogo from "../components/layout/BrandLogo";
 import ThemeToggle from "../components/layout/ThemeToggle";
 import "./Login.css";
@@ -27,44 +28,33 @@ function Login() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-
         setError("");
         setLoading(true);
 
         try {
-            const response = await fetch(
-                "http://localhost:5000/api/auth/login",
-                {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({
-                        email,
-                        password
-                    })
-                }
-            );
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.message || "Login failed");
-            }
+            const data = await apiRequest("/auth/login", {
+                method: "POST",
+                body: JSON.stringify({ email, password })
+            });
 
             if (data.user.role !== role) {
-                throw new Error(
-                    "Your account does not belong to the selected role."
-                );
+                throw new Error("Your account does not belong to the selected role.");
             }
 
             localStorage.setItem("token", data.token);
             localStorage.setItem("user", JSON.stringify(data.user));
 
             toast.success(`Welcome back, ${data.user.name || ""}!`);
-            navigate("/dashboard");
+
+            if (data.user.role === "faculty") {
+                navigate("/faculty-dashboard", { replace: true });
+            } else if (data.user.role === "placementOfficer" || data.user.role === "admin") {
+                navigate("/placement-dashboard", { replace: true });
+            } else {
+                navigate("/dashboard", { replace: true });
+            }
         } catch (err) {
-            setError(err.message);
+            setError(err.message || "Login failed. Please try again.");
         } finally {
             setLoading(false);
         }

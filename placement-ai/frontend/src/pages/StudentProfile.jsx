@@ -5,6 +5,7 @@ import {
     Calendar,
     CheckCircle2,
     GraduationCap,
+    Lock,
     Mail,
     Pencil,
     Save,
@@ -14,6 +15,7 @@ import {
 
 import AppShell from "../components/layout/AppShell";
 import { updateStudentProfile } from "../services/studentService";
+import { changePassword } from "../services/authService";
 import "./StudentProfile.css";
 
 function StudentProfile() {
@@ -36,6 +38,17 @@ function StudentProfile() {
     const [loading, setLoading] = useState(false);
     const [message, setMessage] = useState("");
     const [error, setError] = useState("");
+
+    // Change Password States
+    const [passwordData, setPasswordData] = useState({
+        currentPassword: "",
+        newPassword: "",
+        confirmPassword: ""
+    });
+
+    const [passwordLoading, setPasswordLoading] = useState(false);
+    const [passwordMessage, setPasswordMessage] = useState("");
+    const [passwordError, setPasswordError] = useState("");
 
     const handleChange = (e) => {
         setFormData({
@@ -98,13 +111,61 @@ function StudentProfile() {
         }
     };
 
+    const handlePasswordChange = (e) => {
+        setPasswordData({
+            ...passwordData,
+            [e.target.name]: e.target.value
+        });
+    };
+
+    const handleChangePassword = async (e) => {
+        e.preventDefault();
+
+        setPasswordMessage("");
+        setPasswordError("");
+
+        if (passwordData.newPassword !== passwordData.confirmPassword) {
+            setPasswordError("New password and confirmation do not match.");
+            return;
+        }
+
+        if (passwordData.newPassword.length < 6) {
+            setPasswordError("New password must be at least 6 characters long.");
+            return;
+        }
+
+        setPasswordLoading(true);
+
+        try {
+            await changePassword({
+                currentPassword: passwordData.currentPassword,
+                newPassword: passwordData.newPassword
+            });
+
+            setPasswordMessage("Password changed successfully!");
+            toast.success("Password changed successfully!");
+
+            setPasswordData({
+                currentPassword: "",
+                newPassword: "",
+                confirmPassword: ""
+            });
+        } catch (err) {
+            const msg = err.message || "Unable to change password.";
+            setPasswordError(msg);
+            toast.error(msg);
+        } finally {
+            setPasswordLoading(false);
+        }
+    };
+
     return (
         <AppShell
             title="My Profile"
-            subtitle="View and manage your academic details and technical skills."
+            subtitle="View and manage your academic details, technical skills, and password."
             userOverride={student}
         >
-            <div className="profile-container">
+            <div className="profile-container ui-stack">
                 <section className="ui-card profile-main-card">
                     {/* Profile Banner Header */}
                     <div className="profile-top">
@@ -292,6 +353,126 @@ function StudentProfile() {
                             </div>
                         </form>
                     )}
+                </section>
+
+                {/* Change Password Section */}
+                <section className="ui-card profile-main-card">
+                    <div className="ui-card-header" style={{ marginBottom: 0 }}>
+                        <div>
+                            <h3 className="ui-card-title" style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                                <Lock size={17} /> Change Password
+                            </h3>
+                            <p className="ui-card-subtitle">
+                                Update your account password to keep it secure.
+                            </p>
+                        </div>
+                    </div>
+
+                    {passwordMessage && (
+                        <div className="ui-alert ui-alert-success profile-feedback">
+                            <CheckCircle2 size={16} />
+                            <span>{passwordMessage}</span>
+                        </div>
+                    )}
+
+                    {passwordError && (
+                        <div className="ui-alert ui-alert-error profile-feedback" role="alert">
+                            <AlertCircle size={16} />
+                            <span>{passwordError}</span>
+                        </div>
+                    )}
+
+                    <form className="profile-form" onSubmit={handleChangePassword}>
+                        <div className="ui-field">
+                            <label className="ui-label" htmlFor="prof-cur-pw">
+                                Current Password
+                            </label>
+                            <input
+                                id="prof-cur-pw"
+                                className="ui-input"
+                                type="password"
+                                name="currentPassword"
+                                value={passwordData.currentPassword}
+                                onChange={handlePasswordChange}
+                                placeholder="Enter current password"
+                                required
+                                autoComplete="current-password"
+                            />
+                        </div>
+
+                        <div className="profile-form-grid">
+                            <div className="ui-field">
+                                <label className="ui-label" htmlFor="prof-new-pw">
+                                    New Password
+                                </label>
+                                <input
+                                    id="prof-new-pw"
+                                    className="ui-input"
+                                    type="password"
+                                    name="newPassword"
+                                    value={passwordData.newPassword}
+                                    onChange={handlePasswordChange}
+                                    placeholder="Enter new password"
+                                    minLength={6}
+                                    required
+                                    autoComplete="new-password"
+                                />
+                            </div>
+
+                            <div className="ui-field">
+                                <label className="ui-label" htmlFor="prof-confirm-pw">
+                                    Confirm New Password
+                                </label>
+                                <input
+                                    id="prof-confirm-pw"
+                                    className="ui-input"
+                                    type="password"
+                                    name="confirmPassword"
+                                    value={passwordData.confirmPassword}
+                                    onChange={handlePasswordChange}
+                                    placeholder="Confirm new password"
+                                    minLength={6}
+                                    required
+                                    autoComplete="new-password"
+                                />
+                            </div>
+                        </div>
+
+                        <div className="profile-form-actions">
+                            <button
+                                type="submit"
+                                className="ui-btn ui-btn-primary"
+                                disabled={passwordLoading}
+                            >
+                                {passwordLoading ? (
+                                    <>
+                                        <span className="ui-spinner" /> Changing Password...
+                                    </>
+                                ) : (
+                                    <>
+                                        <Lock size={15} /> Change Password
+                                    </>
+                                )}
+                            </button>
+
+                            <button
+                                type="button"
+                                className="ui-btn ui-btn-secondary"
+                                onClick={() => {
+                                    setPasswordData({
+                                        currentPassword: "",
+                                        newPassword: "",
+                                        confirmPassword: ""
+                                    });
+                                    setPasswordMessage("");
+                                    setPasswordError("");
+                                }}
+                                disabled={passwordLoading}
+                            >
+                                Clear
+                            </button>
+                        </div>
+                    </form>
                 </section>
             </div>
         </AppShell>

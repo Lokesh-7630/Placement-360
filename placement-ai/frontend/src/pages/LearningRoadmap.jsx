@@ -7,6 +7,7 @@ import {
     Calendar,
     Code2,
     Compass,
+    Info,
     ListChecks,
     Sparkles
 } from "lucide-react";
@@ -129,6 +130,18 @@ function LearningRoadmap() {
 
                 {roadmap && (
                     <>
+                        {(roadmap.isFallback || roadmap.analysisIsFallback) && (
+                            <div className="ui-alert ui-alert-info" role="status">
+                                <Info size={17} />
+                                <div>
+                                    <strong>Backup learning plan: </strong>
+                                    {roadmap.isFallback
+                                        ? "The AI service was temporarily unavailable, so this plan was built from your saved interview scores, weak areas, and target skills."
+                                        : "The AI analysis service was temporarily unavailable. Your roadmap was still personalized using your saved interview feedback and target skills."}
+                                </div>
+                            </div>
+                        )}
+
                         {/* Summary Banner */}
                         <section className="ui-card roadmap-summary-card">
                             <div className="roadmap-summary-top">

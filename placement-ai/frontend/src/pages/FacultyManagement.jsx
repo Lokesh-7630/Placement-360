@@ -1,0 +1,242 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { apiRequest } from "../services/api";
+import { DEPARTMENTS } from "../constants/departments";
+import "./FacultyManagement.css";
+
+const EMPTY_FORM = { name: "", email: "", branches: [] };
+
+export default function FacultyManagement() {
+    const [faculty, setFaculty] = useState([]);
+    const [form, setForm] = useState(EMPTY_FORM);
+    const [selectedDepartment, setSelectedDepartment] = useState("");
+    const [editingId, setEditingId] = useState("");
+    const [loading, setLoading] = useState(true);
+    const [submitting, setSubmitting] = useState(false);
+    const [message, setMessage] = useState("");
+    const [error, setError] = useState("");
+
+    const loadFaculty = async () => {
+        try {
+            const data = await apiRequest("/placement/faculty");
+            setFaculty((data.faculty || []).map(person => ({
+                ...person,
+                branches: person.branches?.length ? person.branches : (person.branch ? [person.branch] : [])
+            })));
+        } catch (err) {
+            setError(err.message || "Could not load faculty list.");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => { loadFaculty(); }, []);
+
+    const resetForm = () => {
+        setForm(EMPTY_FORM);
+        setSelectedDepartment("");
+        setEditingId("");
+    };
+
+    const addDepartment = (department) => {
+        if (!department) return;
+        setForm(current => ({
+            ...current,
+            branches: current.branches.includes(department)
+                ? current.branches
+                : [...current.branches, department]
+        }));
+        setSelectedDepartment("");
+    };
+
+    const removeDepartment = (department) => {
+        setForm(current => ({
+            ...current,
+            branches: current.branches.filter(item => item !== department)
+        }));
+    };
+
+    const startEdit = (person) => {
+        setEditingId(person._id);
+        setForm({
+            name: person.name || "",
+            email: person.email || "",
+            branches: person.branches?.length ? person.branches : (person.branch ? [person.branch] : [])
+        });
+        setSelectedDepartment("");
+        setMessage("");
+        setError("");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    const handleSubmit = async (event) => {
+        event.preventDefault();
+        setMessage("");
+        setError("");
+
+        if (form.branches.length === 0) {
+            setError("Select at least one department before saving.");
+            return;
+        }
+
+        setSubmitting(true);
+        try {
+            if (editingId) {
+                const data = await apiRequest(`/placement/faculty/${editingId}`, {
+                    method: "PATCH",
+                    body: JSON.stringify({ name: form.name, branches: form.branches })
+                });
+                setMessage(data.message || "Faculty details updated successfully.");
+            } else {
+                const data = await apiRequest("/placement/faculty", {
+                    method: "POST",
+                    body: JSON.stringify({
+                        name: form.name,
+                        email: form.email,
+                        branches: form.branches
+                    })
+                });
+                setMessage(data.message || "Faculty invitation sent successfully.");
+            }
+
+            resetForm();
+            await loadFaculty();
+        } catch (err) {
+            setError(err.message || (editingId ? "Failed to update faculty." : "Failed to create faculty account."));
+        } finally {
+            setSubmitting(false);
+        }
+    };
+
+    return (
+        <main className="faculty-management">
+            <header className="faculty-page-header">
+                <div>
+                    <Link to="/placement-dashboard">← Officer Dashboard</Link>
+                    <p>PLACEMENT OPERATIONS</p>
+                    <h1>Faculty Management</h1>
+                    <span>Manage faculty access and assign one or more departments to each faculty member.</span>
+                </div>
+                <div className="faculty-count"><strong>{faculty.length}</strong><span>Faculty accounts</span></div>
+            </header>
+
+            <section className="faculty-panel">
+                <div className="faculty-form-heading">
+                    <div>
+                        <h2>{editingId ? "Edit faculty member" : "Add a faculty member"}</h2>
+                        <p>{editingId
+                            ? "Update the faculty member's profile and department responsibilities. Login credentials remain unchanged."
+                            : "Create a faculty account and send a secure invitation to set their password."}</p>
+                    </div>
+                    {editingId && <span className="faculty-editing-label">EDITING ACCOUNT</span>}
+                </div>
+
+                <form className="faculty-form" onSubmit={handleSubmit}>
+                    <label>
+                        Full name
+                        <input
+                            required
+                            value={form.name}
+                            onChange={event => setForm({ ...form, name: event.target.value })}
+                            placeholder="Faculty member's name"
+                        />
+                    </label>
+
+                    <label>
+                        Official email
+                        <input
+                            required
+                            type="email"
+                            value={form.email}
+                            disabled={Boolean(editingId)}
+                            onChange={event => setForm({ ...form, email: event.target.value })}
+                            placeholder="name@college.edu"
+                        />
+                        {editingId && <small className="faculty-field-hint">Email is locked to protect the existing login account.</small>}
+                    </label>
+
+                    <label>
+                        Assign departments
+                        <select
+                            value={selectedDepartment}
+                            onChange={event => addDepartment(event.target.value)}
+                        >
+                            <option value="">Choose a department to add</option>
+                            {DEPARTMENTS.filter(department => !form.branches.includes(department)).map(department => (
+                                <option value={department} key={department}>{department}</option>
+                            ))}
+                        </select>
+                    </label>
+
+                    <div className="faculty-department-selection">
+                        <div className="faculty-department-selection-head">
+                            <strong>Assigned departments</strong>
+                            <span>{form.branches.length} selected</span>
+                        </div>
+                        {form.branches.length ? (
+                            <div className="faculty-department-chips">
+                                {form.branches.map(department => (
+                                    <span className="faculty-department-chip" key={department}>
+                                        {department}
+                                        <button type="button" onClick={() => removeDepartment(department)} aria-label={`Remove ${department}`}>×</button>
+                                    </span>
+                                ))}
+                            </div>
+                        ) : (
+                            <p className="faculty-no-departments">No departments selected. Add at least one using the dropdown.</p>
+                        )}
+                    </div>
+
+                    <div className="faculty-form-actions">
+                        <button type="submit" disabled={submitting || form.branches.length === 0}>
+                            {submitting
+                                ? (editingId ? "Saving changes..." : "Sending invitation...")
+                                : (editingId ? "Save faculty changes" : "Create account & send invite")}
+                        </button>
+                        {editingId && <button type="button" className="faculty-cancel-button" onClick={resetForm} disabled={submitting}>Cancel</button>}
+                    </div>
+                </form>
+
+                {message && <div className="faculty-alert success">{message}</div>}
+                {error && <div className="faculty-alert error">{error}</div>}
+            </section>
+
+            <section className="faculty-panel">
+                <div className="faculty-list-heading">
+                    <div><h2>Faculty directory</h2><p>Review assigned departments and update faculty responsibilities.</p></div>
+                    <span>Role-based accounts</span>
+                </div>
+
+                {loading ? <p>Loading faculty...</p> : faculty.length === 0 ? (
+                    <div className="faculty-empty">
+                        <strong>No faculty accounts yet</strong>
+                        <p>Add the first faculty member using the form above.</p>
+                    </div>
+                ) : (
+                    <div className="faculty-table-wrap">
+                        <table className="faculty-table">
+                            <thead><tr><th>Name</th><th>Email</th><th>Assigned departments</th><th>Account status</th><th>Actions</th></tr></thead>
+                            <tbody>
+                                {faculty.map(person => (
+                                    <tr key={person._id}>
+                                        <td><strong>{person.name}</strong></td>
+                                        <td>{person.email}</td>
+                                        <td>
+                                            <div className="faculty-directory-departments">
+                                                {(person.branches?.length ? person.branches : (person.branch ? [person.branch] : [])).map(department => (
+                                                    <span key={department}>{department}</span>
+                                                ))}
+                                            </div>
+                                        </td>
+                                        <td><span className={person.isActive ? "faculty-status active" : "faculty-status pending"}>{person.isActive ? "Active / Invited" : "Inactive"}</span></td>
+                                        <td><button type="button" className="faculty-edit-button" onClick={() => startEdit(person)}>Edit</button></td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                )}
+            </section>
+        </main>
+    );
+}

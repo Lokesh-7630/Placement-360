@@ -1,131 +1,56 @@
 
-const API_URL = "http://localhost:5000/api/interviews";
-
-// Get authentication token
-const getToken = () => {
-    return localStorage.getItem("token");
-};
+import { apiRequest } from "./api";
 
 // Start a new interview
 export const startInterview = async (interviewData) => {
-    const response = await fetch(`${API_URL}/start`, {
+    return await apiRequest("/interviews/start", {
         method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${getToken()}`
-        },
         body: JSON.stringify(interviewData)
     });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-        throw new Error(data.message || "Failed to start interview.");
-    }
-
-    return data;
 };
 
 // Submit an answer
 export const submitAnswer = async (interviewId, answer) => {
-    const response = await fetch(`${API_URL}/answer`, {
+    return await apiRequest("/interviews/answer", {
         method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${getToken()}`
-        },
         body: JSON.stringify({
             interviewId,
             answer
         })
     });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-        throw new Error(data.message || "Failed to submit answer.");
-    }
-
-    return data;
 };
 
 // Get interview result
 export const getInterviewResult = async (interviewId) => {
-    const response = await fetch(`${API_URL}/${interviewId}`, {
-        method: "GET",
-        headers: {
-            Authorization: `Bearer ${getToken()}`
-        }
+    return await apiRequest(`/interviews/${interviewId}`, {
+        method: "GET"
     });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-        throw new Error(data.message || "Failed to fetch interview result.");
-    }
-
-    return data;
 };
 
+// Analyze interview
 export const analyzeInterview = async (interviewId) => {
-    const response = await fetch(`${API_URL}/analyze`, {
+    return await apiRequest("/interviews/analyze", {
         method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${getToken()}`
-        },
         body: JSON.stringify({
             interviewId
         })
     });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-        throw new Error(data.message || "Failed to analyze interview.");
-    }
-
-    return data;
 };
 
-
+// Generate learning roadmap
 export const generateRoadmap = async (interviewId, durationDays = 7) => {
-    const response = await fetch(`${API_URL}/roadmap`, {
+    return await apiRequest("/interviews/roadmap", {
         method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${getToken()}`
-        },
         body: JSON.stringify({
             interviewId,
             durationDays
         })
     });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-        throw new Error(data.message || "Failed to generate learning roadmap.");
-    }
-
-    return data;
 };
 
+// Get interview history
 export const getInterviewHistory = async () => {
-    const response = await fetch(`${API_URL}/history`, {
-        method: "GET",
-        headers: {
-            Authorization: `Bearer ${getToken()}`
-        }
+    return await apiRequest("/interviews/history", {
+        method: "GET"
     });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-        throw new Error(data.message || "Failed to fetch interview history.");
-    }
-
-    return data;
 };
-
-

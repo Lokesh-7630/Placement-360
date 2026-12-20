@@ -23,6 +23,7 @@ import {
     YAxis
 } from "recharts";
 
+import { apiRequest } from "../services/api";
 import AppShell from "../components/layout/AppShell";
 import ScoreRing from "../components/ui/ScoreRing";
 import { getInterviewHistory } from "../services/interviewService";
@@ -73,19 +74,9 @@ function StudentDashboard() {
                     return;
                 }
 
-                const response = await fetch(
-                    "http://localhost:5000/api/students/me/dashboard",
-                    {
-                        method: "GET",
-                        headers: {
-                            Authorization: `Bearer ${token}`
-                        }
-                    }
-                );
+                const data = await apiRequest("/students/me/dashboard");
 
-                const data = await response.json();
-
-                if (!response.ok || !data.success) {
+                if (!data.success) {
                     throw new Error(
                         data.message || "Failed to load dashboard."
                     );
@@ -172,9 +163,9 @@ function StudentDashboard() {
                             <button
                                 type="button"
                                 className="dash-banner-ghost-btn"
-                                onClick={() => navigate("/interview-history")}
+                                onClick={() => navigate("/student-placement-drives")}
                             >
-                                View History
+                                Placement Drives
                             </button>
                         </div>
                     </div>

@@ -5,6 +5,7 @@ import {
     LayoutDashboard,
     User,
     Bot,
+    Briefcase,
     History,
     Target,
     Map,
@@ -103,6 +104,13 @@ function AppShell({
             icon: Bot,
             path: "/ai-interview",
             active: location.pathname === "/ai-interview"
+        },
+        {
+            key: "drives",
+            label: "Placement Drives",
+            icon: Briefcase,
+            path: "/student-placement-drives",
+            active: location.pathname === "/student-placement-drives"
         },
         {
             key: "history",
