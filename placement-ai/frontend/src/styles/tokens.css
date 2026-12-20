@@ -1,0 +1,167 @@
+/* =========================================================
+   Placement 360 — Design Tokens (Dark & Light Themes)
+   ========================================================= */
+
+:root,
+[data-theme="dark"] {
+    /* Typography */
+    --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+    /* Surfaces */
+    --bg-canvas: #0b0e1a;
+    --bg-sidebar: #0e1222;
+    --bg-header: rgba(11, 14, 26, 0.82);
+    --bg-surface: #121629;
+    --bg-elevated: #181d35;
+    --bg-subtle: #1f2542;
+    --bg-input: #0d1121;
+    --bg-glass: rgba(18, 22, 41, 0.86);
+
+    /* Borders */
+    --border-subtle: rgba(148, 163, 210, 0.11);
+    --border-default: rgba(148, 163, 210, 0.19);
+    --border-strong: rgba(148, 163, 210, 0.30);
+
+    /* Text */
+    --text-primary: #f4f6ff;
+    --text-secondary: #a5aec8;
+    --text-muted: #717b99;
+    --text-on-brand: #ffffff;
+
+    /* Brand */
+    --brand: #6d5ef1;
+    --brand-hover: #5c4ce2;
+    --brand-light: #a79bff;
+    --brand-gradient: linear-gradient(135deg, #6355e8 0%, #8372ff 100%);
+    --brand-soft: rgba(109, 94, 241, 0.15);
+    --brand-border: rgba(139, 126, 255, 0.36);
+    --brand-ring: rgba(109, 94, 241, 0.25);
+
+    /* Semantic */
+    --success: #34d3a4;
+    --success-soft: rgba(52, 211, 164, 0.14);
+    --success-border: rgba(52, 211, 164, 0.32);
+
+    --warning: #f5b942;
+    --warning-soft: rgba(245, 185, 66, 0.14);
+    --warning-border: rgba(245, 185, 66, 0.32);
+
+    --danger: #f87171;
+    --danger-soft: rgba(248, 113, 113, 0.14);
+    --danger-border: rgba(248, 113, 113, 0.32);
+
+    --info: #60a5fa;
+    --info-soft: rgba(96, 165, 250, 0.14);
+    --info-border: rgba(96, 165, 250, 0.32);
+
+    /* Effects */
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.32);
+    --shadow-lg: 0 20px 56px rgba(0, 0, 0, 0.44);
+    --shadow-brand: 0 10px 28px rgba(109, 94, 241, 0.32);
+    --glow-opacity: 0.22;
+
+    /* Ambient Hero / Auth Gradients */
+    --hero-banner-bg: linear-gradient(120deg, #27205c 0%, #443191 52%, #1d2248 100%);
+    --hero-banner-border: rgba(167, 155, 255, 0.28);
+    --hero-banner-text: #f4f6ff;
+    --hero-banner-muted: #d7d2ff;
+
+    /* Chart */
+    --chart-grid: rgba(148, 163, 210, 0.12);
+    --chart-axis: #717b99;
+    --chart-tooltip-bg: #181d35;
+    --chart-tooltip-border: rgba(148, 163, 210, 0.24);
+
+    /* Skeleton */
+    --skeleton-base: #181d35;
+    --skeleton-shine: #252c4e;
+
+    /* Radii */
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
+    --radius-full: 9999px;
+
+    /* Layout */
+    --sidebar-width: 256px;
+    --header-height: 70px;
+    --content-max: 1240px;
+
+    color-scheme: dark;
+}
+
+[data-theme="light"] {
+    /* Surfaces */
+    --bg-canvas: #f4f6fb;
+    --bg-sidebar: #ffffff;
+    --bg-header: rgba(255, 255, 255, 0.86);
+    --bg-surface: #ffffff;
+    --bg-elevated: #f8f9fd;
+    --bg-subtle: #edf0f7;
+    --bg-input: #ffffff;
+    --bg-glass: rgba(255, 255, 255, 0.92);
+
+    /* Borders */
+    --border-subtle: #e7ebf3;
+    --border-default: #d7deeb;
+    --border-strong: #bcc5d8;
+
+    /* Text */
+    --text-primary: #111629;
+    --text-secondary: #4a5470;
+    --text-muted: #707a96;
+    --text-on-brand: #ffffff;
+
+    /* Brand */
+    --brand: #5b4be0;
+    --brand-hover: #4b3bce;
+    --brand-light: #5b4be0;
+    --brand-gradient: linear-gradient(135deg, #5b4be0 0%, #7a69f5 100%);
+    --brand-soft: rgba(91, 75, 224, 0.09);
+    --brand-border: rgba(91, 75, 224, 0.24);
+    --brand-ring: rgba(91, 75, 224, 0.18);
+
+    /* Semantic */
+    --success: #0d9468;
+    --success-soft: rgba(13, 148, 104, 0.10);
+    --success-border: rgba(13, 148, 104, 0.25);
+
+    --warning: #b45309;
+    --warning-soft: rgba(245, 158, 11, 0.12);
+    --warning-border: rgba(217, 119, 6, 0.28);
+
+    --danger: #dc2626;
+    --danger-soft: rgba(220, 38, 38, 0.09);
+    --danger-border: rgba(220, 38, 38, 0.24);
+
+    --info: #2563eb;
+    --info-soft: rgba(37, 99, 235, 0.09);
+    --info-border: rgba(37, 99, 235, 0.24);
+
+    /* Effects */
+    --shadow-sm: 0 1px 2px rgba(17, 22, 41, 0.05);
+    --shadow-md: 0 6px 20px rgba(17, 22, 41, 0.07);
+    --shadow-lg: 0 20px 50px rgba(17, 22, 41, 0.10);
+    --shadow-brand: 0 10px 24px rgba(91, 75, 224, 0.24);
+    --glow-opacity: 0.13;
+
+    /* Ambient Hero Banner */
+    --hero-banner-bg: linear-gradient(120deg, #4b3bce 0%, #6d5ef1 58%, #3c3298 100%);
+    --hero-banner-border: rgba(91, 75, 224, 0.25);
+    --hero-banner-text: #ffffff;
+    --hero-banner-muted: rgba(255, 255, 255, 0.88);
+
+    /* Chart */
+    --chart-grid: rgba(17, 22, 41, 0.08);
+    --chart-axis: #707a96;
+    --chart-tooltip-bg: #ffffff;
+    --chart-tooltip-border: #d7deeb;
+
+    /* Skeleton */
+    --skeleton-base: #e9edf5;
+    --skeleton-shine: #f4f6fb;
+
+    color-scheme: light;
+}

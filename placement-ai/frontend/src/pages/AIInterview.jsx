@@ -1,7 +1,32 @@
-
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
+import {
+    ArrowRight,
+    Briefcase,
+    Check,
+    Gauge,
+    Hash,
+    Layers,
+    Plus,
+    Sparkles
+} from "lucide-react";
+
+import AppShell from "../components/layout/AppShell";
 import "./AIInterview.css";
+
+const AVAILABLE_SKILLS = [
+    "HTML",
+    "CSS",
+    "JavaScript",
+    "React",
+    "Node.js",
+    "MongoDB",
+    "Python",
+    "Java",
+    "C++",
+    "SQL"
+];
 
 function AIInterview() {
     const navigate = useNavigate();
@@ -15,24 +40,8 @@ function AIInterview() {
     ]);
     const [difficulty, setDifficulty] = useState("medium");
     const [totalQuestions, setTotalQuestions] = useState(5);
-
-    // Loading state
     const [loading, setLoading] = useState(false);
 
-    const availableSkills = [
-        "HTML",
-        "CSS",
-        "JavaScript",
-        "React",
-        "Node.js",
-        "MongoDB",
-        "Python",
-        "Java",
-        "C++",
-        "SQL"
-    ];
-
-    // Handle skill selection
     const handleSkillChange = (skill) => {
         setSkills((previous) =>
             previous.includes(skill)
@@ -41,95 +50,90 @@ function AIInterview() {
         );
     };
 
-    // Start AI Interview
-    
-const handleStartInterview = async () => {
-    if (!role.trim() || skills.length === 0) {
-        alert("Please select a role and at least one skill.");
-        return;
-    }
-
-    try {
-        setLoading(true);
-
-        const token = localStorage.getItem("token");
-
-        if (!token) {
-            alert("Please login first.");
-            navigate("/login");
+    const handleStartInterview = async () => {
+        if (!role.trim() || skills.length === 0) {
+            toast.error("Please select a role and at least one skill.");
             return;
         }
 
-        const response = await fetch(
-            "http://localhost:5000/api/interviews/start",
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    Authorization: `Bearer ${token}`
-                },
-                body: JSON.stringify({
-                    role,
-                    skills,
-                    difficulty,
-                    totalQuestions
-                })
+        try {
+            setLoading(true);
+
+            const token = localStorage.getItem("token");
+
+            if (!token) {
+                toast.error("Please login first.");
+                navigate("/login");
+                return;
             }
-        );
 
-        const data = await response.json();
+            const response = await fetch(
+                "http://localhost:5000/api/interviews/start",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        role,
+                        skills,
+                        difficulty,
+                        totalQuestions
+                    })
+                }
+            );
 
-        if (!response.ok) {
-            throw new Error(data.message || "Failed to start interview.");
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Failed to start interview.");
+            }
+
+            toast.success("Interview session ready!");
+
+            navigate("/interview-session", {
+                state: {
+                    interviewId: data.interviewId,
+                    role: data.role,
+                    totalQuestions: data.totalQuestions,
+                    firstQuestion: data.question
+                }
+            });
+        } catch (error) {
+            console.error("Interview start error:", error);
+            toast.error(error.message || "Something went wrong.");
+        } finally {
+            setLoading(false);
         }
-
-        // Open the actual interview session
-        navigate("/interview-session", {
-            state: {
-                interviewId: data.interviewId,
-                role: data.role,
-                totalQuestions: data.totalQuestions,
-                firstQuestion: data.question
-            }
-        });
-
-    } catch (error) {
-        console.error("Interview start error:", error);
-        alert(error.message || "Something went wrong.");
-    } finally {
-        setLoading(false);
-    }
-};
-
+    };
 
     return (
-        <div className="ai-interview-page">
+        <AppShell
+            title="AI Mock Interview"
+            subtitle="Configure your role, skills, and difficulty to start an adaptive AI interview session."
+        >
+            <div className="setup-layout">
+                {/* Main Configuration Form */}
+                <section className="ui-card setup-form-card">
+                    <div className="setup-form-head">
+                        <span className="ui-badge ui-badge-brand">
+                            <Sparkles size={13} /> AI-POWERED PREPARATION
+                        </span>
+                        <h2>Configure Your Interview</h2>
+                        <p>
+                            Practice real-world technical questions tailored to
+                            your target role and receive instant evaluation.
+                        </p>
+                    </div>
 
-            <header className="interview-header">
-                <button onClick={() => navigate("/dashboard")}>
-                    ← Back to Dashboard
-                </button>
-
-                <h2>Placement <span>360</span></h2>
-            </header>
-
-            <main className="interview-setup">
-
-                <div className="interview-intro">
-                    <span>AI POWERED PREPARATION</span>
-                    <h1>AI Mock Interview</h1>
-                    <p>
-                        Practice real-world interview questions
-                        and improve your placement readiness.
-                    </p>
-                </div>
-
-                <div className="interview-form">
-
-                    <div className="form-group">
-                        <label>Target Job Role</label>
-
+                    <div className="ui-field">
+                        <label className="ui-label" htmlFor="setup-role">
+                            Target Job Role
+                        </label>
                         <select
+                            id="setup-role"
+                            className="ui-select"
                             value={role}
                             onChange={(e) => setRole(e.target.value)}
                         >
@@ -142,36 +146,44 @@ const handleStartInterview = async () => {
                         </select>
                     </div>
 
-                    <div className="form-group">
-                        <label>Select Your Skills</label>
+                    <div className="ui-field">
+                        <div className="setup-label-row">
+                            <label className="ui-label">Select Your Skills</label>
+                            <span className="ui-hint ui-num">
+                                {skills.length} selected
+                            </span>
+                        </div>
+                        <p className="ui-hint">
+                            Choose the skills you want to be interviewed on.
+                        </p>
 
-                        <p>Choose the skills you want to be interviewed on.</p>
-
-                        <div className="skills-container">
-                            {availableSkills.map((skill) => (
-                                <button
-                                    type="button"
-                                    key={skill}
-                                    className={
-                                        skills.includes(skill)
-                                            ? "skill-option selected"
-                                            : "skill-option"
-                                    }
-                                    onClick={() => handleSkillChange(skill)}
-                                >
-                                    {skills.includes(skill) ? "✓ " : "+ "}
-                                    {skill}
-                                </button>
-                            ))}
+                        <div className="setup-skills-grid">
+                            {AVAILABLE_SKILLS.map((skill) => {
+                                const isSelected = skills.includes(skill);
+                                return (
+                                    <button
+                                        type="button"
+                                        key={skill}
+                                        className={`setup-skill-chip ${isSelected ? "selected" : ""}`}
+                                        onClick={() => handleSkillChange(skill)}
+                                        aria-pressed={isSelected}
+                                    >
+                                        {isSelected ? <Check size={14} /> : <Plus size={14} />}
+                                        {skill}
+                                    </button>
+                                );
+                            })}
                         </div>
                     </div>
 
-                    <div className="form-row">
-
-                        <div className="form-group">
-                            <label>Difficulty Level</label>
-
+                    <div className="setup-two-col">
+                        <div className="ui-field">
+                            <label className="ui-label" htmlFor="setup-difficulty">
+                                Difficulty Level
+                            </label>
                             <select
+                                id="setup-difficulty"
+                                className="ui-select"
                                 value={difficulty}
                                 onChange={(e) => setDifficulty(e.target.value)}
                             >
@@ -181,10 +193,13 @@ const handleStartInterview = async () => {
                             </select>
                         </div>
 
-                        <div className="form-group">
-                            <label>Number of Questions</label>
-
+                        <div className="ui-field">
+                            <label className="ui-label" htmlFor="setup-questions">
+                                Number of Questions
+                            </label>
                             <select
+                                id="setup-questions"
+                                className="ui-select"
                                 value={totalQuestions}
                                 onChange={(e) =>
                                     setTotalQuestions(Number(e.target.value))
@@ -197,31 +212,84 @@ const handleStartInterview = async () => {
                                 <option value={20}>20 Questions</option>
                             </select>
                         </div>
-
-                    </div>
-
-                    <div className="interview-info">
-                        <h3>Interview Overview</h3>
-                        <p>Role: {role}</p>
-                        <p>Skills selected: {skills.length}</p>
-                        <p>Difficulty: {difficulty}</p>
-                        <p>Total questions: {totalQuestions}</p>
                     </div>
 
                     <button
-                        className="start-interview-main"
+                        type="button"
+                        className="ui-btn ui-btn-primary ui-btn-lg ui-btn-block"
                         onClick={handleStartInterview}
                         disabled={loading}
                     >
-                        {loading
-                            ? "Generating First Question..."
-                            : "Start AI Interview →"}
+                        {loading ? (
+                            <>
+                                <span className="ui-spinner" /> Generating First Question...
+                            </>
+                        ) : (
+                            <>
+                                Start AI Interview <ArrowRight size={18} />
+                            </>
+                        )}
                     </button>
+                </section>
 
-                </div>
+                {/* Live Summary Sidebar Card */}
+                <aside className="ui-card setup-summary-card">
+                    <h3 className="ui-card-title">Session Summary</h3>
+                    <p className="ui-card-subtitle">
+                        Review your mock interview setup before starting.
+                    </p>
 
-            </main>
-        </div>
+                    <div className="setup-summary-list">
+                        <div className="setup-summary-item">
+                            <Briefcase size={16} />
+                            <div>
+                                <span>Role</span>
+                                <strong>{role}</strong>
+                            </div>
+                        </div>
+
+                        <div className="setup-summary-item">
+                            <Layers size={16} />
+                            <div>
+                                <span>Skills Selected</span>
+                                <strong className="ui-num">{skills.length}</strong>
+                            </div>
+                        </div>
+
+                        <div className="setup-summary-item">
+                            <Gauge size={16} />
+                            <div>
+                                <span>Difficulty</span>
+                                <strong style={{ textTransform: "capitalize" }}>
+                                    {difficulty}
+                                </strong>
+                            </div>
+                        </div>
+
+                        <div className="setup-summary-item">
+                            <Hash size={16} />
+                            <div>
+                                <span>Total Questions</span>
+                                <strong className="ui-num">{totalQuestions}</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    {skills.length > 0 && (
+                        <div className="setup-summary-skills">
+                            <span>Topics covered</span>
+                            <div className="ui-chip-list">
+                                {skills.map((skill) => (
+                                    <span className="ui-chip ui-chip-brand" key={skill}>
+                                        {skill}
+                                    </span>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </aside>
+            </div>
+        </AppShell>
     );
 }
 

@@ -1,13 +1,13 @@
-
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { AlertCircle, CheckCircle2, Sparkles } from "lucide-react";
 
+import BrandLogo from "../components/layout/BrandLogo";
+import ThemeToggle from "../components/layout/ThemeToggle";
 import InterviewQuestion from "../components/interview/InterviewQuestion";
 import TextAnswerInput from "../components/interview/TextAnswerInput";
 import InterviewControls from "../components/interview/InterviewControls";
-
 import { submitAnswer } from "../services/interviewService";
-
 import "./InterviewSession.css";
 
 function InterviewSession() {
@@ -25,7 +25,7 @@ function InterviewSession() {
     const [questionNumber, setQuestionNumber] = useState(1);
     const [answer, setAnswer] = useState("");
     const [loading, setLoading] = useState(false);
-    const [completed, setCompleted] = useState(false);
+    const [completed] = useState(false);
     const [evaluation, setEvaluation] = useState(null);
     const [error, setError] = useState("");
 
@@ -44,16 +44,15 @@ function InterviewSession() {
             setEvaluation(data.evaluation || null);
 
             if (data.completed) {
-    navigate(`/interview-results/${interviewId}`);
-    return;
-}
+                navigate(`/interview-results/${interviewId}`);
+                return;
+            }
 
             setQuestion(data.nextQuestion);
             setQuestionNumber((previous) => previous + 1);
             setAnswer("");
-
-        } catch (error) {
-            setError(error.message || "Unable to submit your answer.");
+        } catch (err) {
+            setError(err.message || "Unable to submit your answer.");
         } finally {
             setLoading(false);
         }
@@ -65,60 +64,105 @@ function InterviewSession() {
 
     if (!interviewId) {
         return (
-            <div className="interview-session">
-                <h2>Interview session not found.</h2>
-                <button onClick={() => navigate("/ai-interview")}>
-                    Start a New Interview
-                </button>
+            <div className="session-page">
+                <header className="session-topbar">
+                    <div className="session-topbar-inner">
+                        <BrandLogo onClick={() => navigate("/dashboard")} />
+                        <ThemeToggle />
+                    </div>
+                </header>
+                <main className="session-main">
+                    <div className="ui-state-box">
+                        <div className="ui-state-icon danger">
+                            <AlertCircle size={24} />
+                        </div>
+                        <h2>Interview session not found</h2>
+                        <p>
+                            Please configure and start a new AI mock interview
+                            to begin your session.
+                        </p>
+                        <div className="ui-state-actions">
+                            <button
+                                type="button"
+                                className="ui-btn ui-btn-primary"
+                                onClick={() => navigate("/ai-interview")}
+                            >
+                                Start a New Interview
+                            </button>
+                            <button
+                                type="button"
+                                className="ui-btn ui-btn-secondary"
+                                onClick={() => navigate("/dashboard")}
+                            >
+                                Back to Dashboard
+                            </button>
+                        </div>
+                    </div>
+                </main>
             </div>
         );
     }
 
     if (completed) {
         return (
-            <div className="interview-session">
-                <div className="interview-completed">
-                    <h1>Interview Completed!</h1>
-
-                    <p>
-                        Congratulations! You have completed your
-                        {` ${role}`} mock interview.
-                    </p>
-
-                    {evaluation?.score !== undefined && (
-                        <h2>
-                            Last Answer Score: {evaluation.score}
-                        </h2>
-                    )}
-
-                    {evaluation?.feedback && (
-                        <p>{evaluation.feedback}</p>
-                    )}
-
-                    <button onClick={handleEndInterview}>
-                        Back to Dashboard
-                    </button>
-                </div>
+            <div className="session-page">
+                <header className="session-topbar">
+                    <div className="session-topbar-inner">
+                        <BrandLogo onClick={() => navigate("/dashboard")} />
+                        <ThemeToggle />
+                    </div>
+                </header>
+                <main className="session-main">
+                    <div className="ui-state-box">
+                        <div className="ui-state-icon">
+                            <CheckCircle2 size={26} />
+                        </div>
+                        <h2>Interview Completed!</h2>
+                        <p>
+                            Congratulations! You have completed your {role} mock interview.
+                        </p>
+                        {evaluation?.score !== undefined && (
+                            <span className="ui-badge ui-badge-success">
+                                Last Answer Score: {evaluation.score}
+                            </span>
+                        )}
+                        {evaluation?.feedback && <p>{evaluation.feedback}</p>}
+                        <button
+                            type="button"
+                            className="ui-btn ui-btn-primary"
+                            onClick={handleEndInterview}
+                        >
+                            Back to Dashboard
+                        </button>
+                    </div>
+                </main>
             </div>
         );
     }
 
     return (
-        <div className="interview-session">
+        <div className="session-page">
+            <header className="session-topbar">
+                <div className="session-topbar-inner">
+                    <div className="session-brand-group">
+                        <BrandLogo onClick={() => navigate("/dashboard")} />
+                        <span className="session-role-divider" />
+                        <div className="session-role-meta">
+                            <strong>AI Mock Interview</strong>
+                            <span>{role}</span>
+                        </div>
+                    </div>
 
-            <header className="interview-header">
-                <div>
-                    <h1>AI Mock Interview</h1>
-                    <p>{role}</p>
+                    <div className="session-topbar-right">
+                        <span className="ui-badge ui-badge-brand ui-num">
+                            Question {questionNumber} / {totalQuestions}
+                        </span>
+                        <ThemeToggle />
+                    </div>
                 </div>
-
-                <span>
-                    Question {questionNumber} / {totalQuestions}
-                </span>
             </header>
 
-            <main className="interview-main">
-
+            <main className="session-main">
                 <InterviewQuestion
                     question={question}
                     questionNumber={questionNumber}
@@ -126,36 +170,42 @@ function InterviewSession() {
                 />
 
                 {evaluation && (
-                    <div className="previous-evaluation">
-                        <h3>Previous Answer Evaluation</h3>
-
-                        {evaluation.score !== undefined && (
-                            <p>Score: {evaluation.score}</p>
-                        )}
-
-                        {evaluation.feedback && (
-                            <p>{evaluation.feedback}</p>
-                        )}
+                    <div className="session-eval-card">
+                        <div className="session-eval-top">
+                            <span className="session-eval-title">
+                                <Sparkles size={16} /> Previous Answer Evaluation
+                            </span>
+                            {evaluation.score !== undefined && (
+                                <span className="ui-badge ui-badge-success ui-num">
+                                    Score: {evaluation.score}/100
+                                </span>
+                            )}
+                        </div>
+                        {evaluation.feedback && <p>{evaluation.feedback}</p>}
                     </div>
                 )}
 
-                <TextAnswerInput
-                    answer={answer}
-                    setAnswer={setAnswer}
-                    disabled={loading}
-                />
+                <div className="ui-card session-answer-card">
+                    <TextAnswerInput
+                        answer={answer}
+                        setAnswer={setAnswer}
+                        disabled={loading}
+                    />
 
-                {error && (
-                    <p className="interview-error">{error}</p>
-                )}
+                    {error && (
+                        <div className="ui-alert ui-alert-error session-error" role="alert">
+                            <AlertCircle size={16} />
+                            <span>{error}</span>
+                        </div>
+                    )}
 
-                <InterviewControls
-                    onSubmit={handleSubmit}
-                    onEnd={handleEndInterview}
-                    loading={loading}
-                    disabled={!answer.trim()}
-                />
-
+                    <InterviewControls
+                        onSubmit={handleSubmit}
+                        onEnd={handleEndInterview}
+                        loading={loading}
+                        disabled={!answer.trim()}
+                    />
+                </div>
             </main>
         </div>
     );

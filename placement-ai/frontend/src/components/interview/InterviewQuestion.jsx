@@ -1,50 +1,58 @@
-
 function InterviewQuestion({ question, questionNumber, totalQuestions }) {
     if (!question) {
         return (
-            <div className="interview-question">
-                <p>Waiting for the next question...</p>
+            <div className="ui-card session-question-card">
+                <p style={{ color: "var(--text-secondary)" }}>
+                    Waiting for the next question...
+                </p>
             </div>
         );
     }
 
+    const difficulty = (question.difficulty || "medium").toLowerCase();
+    const badgeTone =
+        difficulty === "easy"
+            ? "ui-badge-success"
+            : difficulty === "hard"
+              ? "ui-badge-danger"
+              : "ui-badge-warning";
+
+    const progress = totalQuestions
+        ? Math.min(100, Math.round((questionNumber / totalQuestions) * 100))
+        : 0;
+
     return (
-        <div className="interview-question">
+        <section className="ui-card session-question-card">
+            <div className="session-question-top">
+                <span className="session-question-counter ui-num">
+                    QUESTION {questionNumber} OF {totalQuestions}
+                </span>
 
-            <div className="question-top">
-                <span>QUESTION {questionNumber} OF {totalQuestions}</span>
-
-                <span className={`difficulty-badge ${question.difficulty}`}>
+                <span
+                    className={`ui-badge ${badgeTone}`}
+                    style={{ textTransform: "capitalize" }}
+                >
                     {question.difficulty || "Medium"}
                 </span>
             </div>
 
-            <div className="question-progress">
+            <div className="session-progress-track" aria-label={`Progress: ${progress}%`}>
                 <div
-                    className="question-progress-fill"
-                    style={{
-                        width: `${(questionNumber / totalQuestions) * 100}%`
-                    }}
+                    className="session-progress-fill"
+                    style={{ width: `${progress}%` }}
                 />
             </div>
 
-            <div className="question-content">
+            <span className="ui-chip ui-chip-brand session-topic-chip">
+                {question.topic || "General"}
+            </span>
 
-                <span className="question-topic">
-                    {question.topic || "General"}
-                </span>
+            <h2 className="session-question-text">{question.question}</h2>
 
-                <h2>
-                    {question.question}
-                </h2>
-
-                <p className="question-instruction">
-                    Take your time and explain your answer clearly.
-                </p>
-
-            </div>
-
-        </div>
+            <p className="session-question-hint">
+                Take your time and explain your reasoning clearly with examples.
+            </p>
+        </section>
     );
 }
 

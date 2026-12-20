@@ -1,29 +1,33 @@
+import { Send, Square } from "lucide-react";
 
-function InterviewControls({
-    onSubmit,
-    onEnd,
-    loading,
-    disabled
-}) {
+function InterviewControls({ onSubmit, onEnd, loading, disabled }) {
     return (
-        <div className="interview-controls">
-
+        <div className="session-controls">
             <button
-                className="submit-answer-btn"
+                type="button"
+                className="ui-btn ui-btn-primary ui-btn-lg"
                 onClick={onSubmit}
                 disabled={loading || disabled}
             >
-                {loading ? "Evaluating Answer..." : "Submit Answer"}
+                {loading ? (
+                    <>
+                        <span className="ui-spinner" /> Evaluating Answer...
+                    </>
+                ) : (
+                    <>
+                        <Send size={16} /> Submit Answer
+                    </>
+                )}
             </button>
 
             <button
-                className="end-interview-btn"
+                type="button"
+                className="ui-btn ui-btn-secondary ui-btn-lg"
                 onClick={onEnd}
                 disabled={loading}
             >
-                End Interview
+                <Square size={14} /> End Interview
             </button>
-
         </div>
     );
 }

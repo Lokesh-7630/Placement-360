@@ -1,7 +1,21 @@
-
 import { useState } from "react";
-import "./Login.css";
 import { useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
+import {
+    AlertCircle,
+    ArrowLeft,
+    ArrowRight,
+    Eye,
+    EyeOff,
+    Lock,
+    Mail,
+    ShieldCheck
+} from "lucide-react";
+
+import BrandLogo from "../components/layout/BrandLogo";
+import ThemeToggle from "../components/layout/ThemeToggle";
+import "./Login.css";
+
 function Login() {
     const navigate = useNavigate();
     const [role, setRole] = useState("student");
@@ -45,12 +59,10 @@ function Login() {
             }
 
             localStorage.setItem("token", data.token);
-            localStorage.setItem(
-                "user",
-                JSON.stringify(data.user)
-            );
+            localStorage.setItem("user", JSON.stringify(data.user));
 
-navigate("/dashboard"); 
+            toast.success(`Welcome back, ${data.user.name || ""}!`);
+            navigate("/dashboard");
         } catch (err) {
             setError(err.message);
         } finally {
@@ -60,83 +72,121 @@ navigate("/dashboard");
 
     return (
         <div className="login-page">
+            <div className="login-topbar">
+                <button
+                    type="button"
+                    className="ui-btn ui-btn-ghost ui-btn-sm"
+                    onClick={() => navigate("/")}
+                >
+                    <ArrowLeft size={16} /> Back to Home
+                </button>
+                <ThemeToggle />
+            </div>
+
+            <div className="login-glow login-glow-1" aria-hidden="true" />
+            <div className="login-glow login-glow-2" aria-hidden="true" />
 
             <div className="login-card">
+                <div className="login-brand-wrap">
+                    <BrandLogo size={22} onClick={() => navigate("/")} />
+                </div>
 
-                <h1 className="login-logo">
-                    Placement <span>360</span>
-                </h1>
-
+                <h1 className="login-title">Welcome back</h1>
                 <p className="login-subtitle">
-                    Welcome back! Login to continue.
+                    Sign in to continue your placement preparation.
                 </p>
 
                 <form className="login-form" onSubmit={handleSubmit}>
+                    <div className="ui-field">
+                        <label className="ui-label" htmlFor="login-role">
+                            Login As
+                        </label>
+                        <select
+                            id="login-role"
+                            className="ui-select"
+                            value={role}
+                            onChange={(e) => setRole(e.target.value)}
+                        >
+                            <option value="student">Student</option>
+                            <option value="faculty">Faculty</option>
+                            <option value="placementOfficer">Placement Officer</option>
+                        </select>
+                    </div>
 
-                    <label>Login As</label>
+                    <div className="ui-field">
+                        <label className="ui-label" htmlFor="login-email">
+                            Email Address
+                        </label>
+                        <div className="login-input-wrap">
+                            <Mail size={17} className="login-input-icon" />
+                            <input
+                                id="login-email"
+                                className="ui-input login-input-padded"
+                                type="email"
+                                placeholder="you@college.edu"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                required
+                                autoComplete="email"
+                            />
+                        </div>
+                    </div>
 
-                    <select
-                        value={role}
-                        onChange={(e) => setRole(e.target.value)}
-                    >
-                        <option value="student">Student</option>
-                        <option value="faculty">Faculty</option>
-                        <option value="placementOfficer">
-                            Placement Officer
-                        </option>
-                    </select>
-
-                    <label>Email Address</label>
-
-                    <input
-                        type="email"
-                        placeholder="Enter your email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        required
-                    />
-
-                    <label>Password</label>
-
-                    <input
-                        type={showPassword ? "text" : "password"}
-                        placeholder="Enter your password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        required
-                    />
-
-                    <div className="password-toggle">
-                        <input
-                            type="checkbox"
-                            checked={showPassword}
-                            onChange={() =>
-                                setShowPassword(!showPassword)
-                            }
-                        />
-                        <span>Show password</span>
+                    <div className="ui-field">
+                        <label className="ui-label" htmlFor="login-password">
+                            Password
+                        </label>
+                        <div className="login-input-wrap">
+                            <Lock size={17} className="login-input-icon" />
+                            <input
+                                id="login-password"
+                                className="ui-input login-input-padded login-input-padded-right"
+                                type={showPassword ? "text" : "password"}
+                                placeholder="Enter your password"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                required
+                                autoComplete="current-password"
+                            />
+                            <button
+                                type="button"
+                                className="login-password-btn"
+                                onClick={() => setShowPassword((prev) => !prev)}
+                                aria-label={showPassword ? "Hide password" : "Show password"}
+                            >
+                                {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                            </button>
+                        </div>
                     </div>
 
                     {error && (
-                        <p className="login-error">{error}</p>
+                        <div className="ui-alert ui-alert-error" role="alert">
+                            <AlertCircle size={17} />
+                            <span>{error}</span>
+                        </div>
                     )}
 
                     <button
                         type="submit"
-                        className="login-button"
+                        className="ui-btn ui-btn-primary ui-btn-lg ui-btn-block"
                         disabled={loading}
                     >
-                        {loading ? "Logging in..." : "Login to Dashboard"}
+                        {loading ? (
+                            <>
+                                <span className="ui-spinner" /> Logging in...
+                            </>
+                        ) : (
+                            <>
+                                Login to Dashboard <ArrowRight size={17} />
+                            </>
+                        )}
                     </button>
-
                 </form>
 
                 <p className="login-footer">
-                    Secure login for Placement 360
+                    <ShieldCheck size={14} /> Secure authentication for Placement 360
                 </p>
-
             </div>
-
         </div>
     );
 }
