@@ -133,7 +133,8 @@
 }
 
 .profile-edit-form input,
-.profile-edit-form textarea {
+.profile-edit-form textarea,
+.profile-edit-form select {
     width: 100%;
     box-sizing: border-box;
     padding: 12px 14px;
@@ -146,7 +147,8 @@
 }
 
 .profile-edit-form input:focus,
-.profile-edit-form textarea:focus {
+.profile-edit-form textarea:focus,
+.profile-edit-form select:focus {
     border-color: #8b5cf6;
     box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.15);
 }
