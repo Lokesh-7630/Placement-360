@@ -502,6 +502,69 @@ export const updateStudentStatus = async (req, res) => {
     }
 };
 
+
+// Create faculty account and send secure password setup invitation
+export const createFaculty = async (req, res) => {
+    try {
+        const name = String(req.body.name || "").trim();
+        const email = String(req.body.email || "").trim().toLowerCase();
+        const branch = String(req.body.branch || "").trim();
+
+        if (!name || !email || !branch) {
+            return res.status(400).json({ success: false, message: "Name, email, and department are required." });
+        }
+        if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+            return res.status(400).json({ success: false, message: "Please enter a valid email address." });
+        }
+        const existing = await Student.findOne({ email });
+        if (existing) {
+            return res.status(409).json({ success: false, message: "This email already belongs to an account." });
+        }
+
+        const frontendUrl = process.env.FRONTEND_URL?.replace(/\\/+$/, "");
+        if (!frontendUrl) {
+            return res.status(500).json({ success: false, message: "Frontend URL is not configured." });
+        }
+
+        const activationToken = randomBytes(32).toString("hex");
+        const tokenHash = createHash("sha256").update(activationToken).digest("hex");
+        const faculty = await Student.create({
+            name, email, branch, role: "faculty", isActive: true,
+            activationTokenHash: tokenHash,
+            activationTokenExpires: new Date(Date.now() + 24 * 60 * 60 * 1000)
+        });
+
+        const activationUrl = `${frontendUrl}/set-password?token=${activationToken}`;
+        try {
+            await sendInvitationEmail({ email: faculty.email, name: faculty.name, activationUrl });
+        } catch (emailError) {
+            await Student.findByIdAndDelete(faculty._id);
+            return res.status(500).json({ success: false, message: "Faculty invitation email could not be sent. Please try again." });
+        }
+
+        return res.status(201).json({
+            success: true,
+            message: "Faculty account created and invitation email sent.",
+            faculty: { id: faculty._id, name: faculty.name, email: faculty.email, branch: faculty.branch, role: faculty.role, isActive: faculty.isActive }
+        });
+    } catch (error) {
+        console.error("Create faculty error:", error);
+        return res.status(500).json({ success: false, message: "Failed to create faculty account." });
+    }
+};
+
+export const getFaculty = async (req, res) => {
+    try {
+        const faculty = await Student.find({ role: "faculty" })
+            .select("name email branch role isActive createdAt")
+            .sort({ name: 1 });
+        return res.status(200).json({ success: true, faculty });
+    } catch (error) {
+        console.error("Fetch faculty error:", error);
+        return res.status(500).json({ success: false, message: "Failed to fetch faculty." });
+    }
+};
+
 export async function getStudentPerformanceAnalytics(req, res) {
     try {
         const totalInterviews = await Interview.countDocuments();
