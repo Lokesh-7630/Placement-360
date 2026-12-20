@@ -252,7 +252,7 @@ export const setStudentPassword = async (req, res) => {
         const student = await Student.findOne({
             activationTokenHash: tokenHash,
             activationTokenExpires: { $gt: new Date() },
-            role: "student",
+            role: { $in: ["student", "faculty"] },
             isActive: true
         }).select("+activationTokenHash +activationTokenExpires +password");
 
