@@ -22,6 +22,7 @@ export const normalizeDepartment = value => {
     if ([
         "ENTC",
         "EXTC",
+        "ETC",
         "EANDTC",
         "EANDTCENGINEERING",
         "ELECTRONICSANDTELECOMMUNICATION",
