@@ -3,6 +3,7 @@ import Student from "../models/Student.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { createHash } from "crypto";
+import { normalizeDepartment } from "../utils/departmentUtils.js";
 
 // Student Registration
 export const registerStudent = async (req, res) => {
@@ -41,7 +42,7 @@ export const registerStudent = async (req, res) => {
             name,
             email,
             password: hashedPassword,
-            branch,
+            branch: normalizeDepartment(branch),
             graduationYear,
             skills,
             role: "student"
