@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { apiRequest } from "../services/api";
 import "./StudentPerformanceAnalytics.css";
+import { getDepartmentDisplayName } from "../constants/departments";
 
 const StudentPerformanceAnalytics = () => {
     const [analytics, setAnalytics] = useState(null);
@@ -95,7 +96,7 @@ return (
                             <tr key={student._id}>
                                 <td>{student.name}</td>
                                 <td>{student.email}</td>
-                                <td>{student.branch}</td>
+                                <td>{getDepartmentDisplayName(student.branch)}</td>
                                 <td>
                                     <span className="score-badge">
                                         {student.averageScore.toFixed(2)}
@@ -126,7 +127,7 @@ return (
                     <tbody>
                         {branches.map((branch) => (
                             <tr key={branch._id}>
-                                <td>{branch._id || "Unknown"}</td>
+                                <td>{branch._id ? getDepartmentDisplayName(branch._id) : "Unknown"}</td>
                                 <td>{branch.totalInterviews}</td>
                                 <td>
                                     <span className="score-badge">
