@@ -61,7 +61,7 @@ export default function FacultyManagement() {
         setForm({
             name: person.name || "",
             email: person.email || "",
-            branches: person.branches?.length ? person.branches : (person.branch ? [person.branch] : [])
+            branches: normalizeDepartmentList(person.branches?.length ? person.branches : (person.branch ? [person.branch] : []))
         });
         setSelectedDepartment("");
         setMessage("");
