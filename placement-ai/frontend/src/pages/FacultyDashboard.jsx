@@ -131,6 +131,25 @@ export default function FacultyDashboard() {
                     </div>
                 </section>
 
+                <section className="faculty-section">
+                    <div className="faculty-section-head"><div><p className="faculty-section-kicker">READINESS INSIGHTS</p><h2>Student readiness & department analytics</h2>
+                    <p className="faculty-description">Based on completed mock interviews; these are practice indicators, not official placement predictions.</p></div></div>
+                    <div className="faculty-stats">
+                        {[
+                            { label: "Practice-ready", value: data?.analytics?.readiness?.ready ?? 0, note: "Average score 75+", tone: "green" },
+                            { label: "Developing", value: data?.analytics?.readiness?.developing ?? 0, note: "Average score 50–74.9", tone: "amber" },
+                            { label: "Needs support", value: data?.analytics?.readiness?.needsSupport ?? 0, note: "Average score below 50", tone: "violet" },
+                            { label: "Not assessed", value: data?.analytics?.readiness?.notAssessed ?? 0, note: "No completed scored interview", tone: "blue" }
+                        ].map(item => <article className="faculty-stat" key={item.label}><div className={"faculty-stat-icon " + item.tone}>◈</div><p>{item.label}</p>
+                            <div className="faculty-stat-number"><strong>{item.value}</strong></div><small>{item.note}</small></article>)}
+                    </div>
+                    <div className="faculty-table-wrap" style={{marginTop: "20px"}}><table className="faculty-table">
+                        <thead><tr><th>DEPARTMENT</th><th>STUDENTS</th><th>ASSESSED</th><th>AVERAGE SCORE</th></tr></thead>
+                        <tbody>{(data?.analytics?.branchAnalytics || []).map(item => <tr key={item.branch}><td><b>{item.branch}</b></td><td>{item.students}</td><td>{item.assessed}</td>
+                            <td>{item.assessed ? <b>{Number(item.averageScore).toFixed(1)} / 100</b> : <small className="faculty-muted">No scores yet</small>}</td></tr>)}</tbody>
+                    </table></div>
+                </section>
+
                 <section className="faculty-section faculty-performance">
                     <div className="faculty-section-head performance-head">
                         <div><p className="faculty-section-kicker">STUDENT PROGRESS</p><h2>Student performance</h2>
