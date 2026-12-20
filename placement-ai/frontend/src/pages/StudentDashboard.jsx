@@ -117,6 +117,7 @@ const menuItems = [
     { icon: "⌂", name: "Overview", active: true },
     { icon: "◉", name: "My Profile", path: "/student-profile" },
     { icon: "✧", name: "AI Mock Interview", path: "/ai-interview" },
+    { icon: "▤", name: "Placement Drives", path: "/student-placement-drives" },
     { icon: "▤", name: "Interview History", path: "/interview-history" },
     { icon: "◎", name: "Skill Gap Analysis" },
     { icon: "↗", name: "Learning Roadmap" }
