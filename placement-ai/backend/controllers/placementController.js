@@ -1010,3 +1010,97 @@ export async function getBranchPerformanceAnalytics(req, res) {
         });
     }
 }
+
+
+// Placement drive management (Placement Officer / Admin)
+import PlacementDrive from "../models/PlacementDrive.js";
+
+export async function createPlacementDrive(req, res) {
+    try {
+        const {
+            companyName, jobRole, jobDescription = "", location = "",
+            packageLPA = null, eligibleBranches = [], graduationYears = [],
+            minimumCGPA = null, requiredSkills = [], applicationDeadline,
+            driveDate = null, status = "draft"
+        } = req.body;
+
+        if (!companyName?.trim() || !jobRole?.trim() || !applicationDeadline) {
+            return res.status(400).json({ success: false, message: "Company name, job role and application deadline are required." });
+        }
+        const deadline = new Date(applicationDeadline);
+        const scheduledDate = driveDate ? new Date(driveDate) : null;
+        if (Number.isNaN(deadline.getTime()) || (driveDate && Number.isNaN(scheduledDate.getTime()))) {
+            return res.status(400).json({ success: false, message: "Please provide valid drive dates." });
+        }
+        if (!["draft", "open", "closed", "completed"].includes(status)) {
+            return res.status(400).json({ success: false, message: "Invalid placement drive status." });
+        }
+        const numericPackage = packageLPA === "" || packageLPA === null ? null : Number(packageLPA);
+        const numericCGPA = minimumCGPA === "" || minimumCGPA === null ? null : Number(minimumCGPA);
+        if (numericPackage !== null && (!Number.isFinite(numericPackage) || numericPackage < 0)) {
+            return res.status(400).json({ success: false, message: "Package must be a valid non-negative number." });
+        }
+        if (numericCGPA !== null && (!Number.isFinite(numericCGPA) || numericCGPA < 0 || numericCGPA > 10)) {
+            return res.status(400).json({ success: false, message: "Minimum CGPA must be between 0 and 10." });
+        }
+        const cleanStrings = values => Array.isArray(values) ? [...new Set(values.map(v => String(v).trim()).filter(Boolean))] : [];
+        const years = Array.isArray(graduationYears) ? [...new Set(graduationYears.map(Number).filter(y => Number.isInteger(y) && y >= 2000 && y <= 2100))] : [];
+
+        const drive = await PlacementDrive.create({
+            companyName: companyName.trim(), jobRole: jobRole.trim(),
+            jobDescription: String(jobDescription).trim(), location: String(location).trim(),
+            packageLPA: numericPackage, eligibleBranches: cleanStrings(eligibleBranches),
+            graduationYears: years, minimumCGPA: numericCGPA,
+            requiredSkills: cleanStrings(requiredSkills), applicationDeadline: deadline,
+            driveDate: scheduledDate, status, createdBy: req.user.id
+        });
+        return res.status(201).json({ success: true, message: "Placement drive created.", drive });
+    } catch (error) {
+        console.error("Create placement drive error:", error);
+        return res.status(500).json({ success: false, message: "Failed to create placement drive." });
+    }
+}
+
+export async function getPlacementDrives(req, res) {
+    try {
+        const { status, search } = req.query;
+        const filter = {};
+        if (status && ["draft", "open", "closed", "completed"].includes(status)) filter.status = status;
+        if (search?.trim()) {
+            const escaped = search.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            filter.$or = [
+                { companyName: { $regex: escaped, $options: "i" } },
+                { jobRole: { $regex: escaped, $options: "i" } }
+            ];
+        }
+        const drives = await PlacementDrive.find(filter)
+            .populate("createdBy", "name")
+            .sort({ createdAt: -1 }).lean();
+        return res.status(200).json({ success: true, count: drives.length, drives });
+    } catch (error) {
+        console.error("Get placement drives error:", error);
+        return res.status(500).json({ success: false, message: "Failed to fetch placement drives." });
+    }
+}
+
+export async function updatePlacementDrive(req, res) {
+    try {
+        const { id } = req.params;
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({ success: false, message: "Invalid placement drive ID." });
+        }
+        const allowed = ["companyName", "jobRole", "jobDescription", "location", "packageLPA", "eligibleBranches", "graduationYears", "minimumCGPA", "requiredSkills", "applicationDeadline", "driveDate", "status"];
+        const updates = {};
+        for (const key of allowed) if (req.body[key] !== undefined) updates[key] = req.body[key];
+        if (updates.companyName !== undefined && !String(updates.companyName).trim()) return res.status(400).json({ success: false, message: "Company name cannot be empty." });
+        if (updates.jobRole !== undefined && !String(updates.jobRole).trim()) return res.status(400).json({ success: false, message: "Job role cannot be empty." });
+        if (updates.status !== undefined && !["draft", "open", "closed", "completed"].includes(updates.status)) return res.status(400).json({ success: false, message: "Invalid placement drive status." });
+        if (updates.minimumCGPA !== undefined && updates.minimumCGPA !== null && (Number(updates.minimumCGPA) < 0 || Number(updates.minimumCGPA) > 10)) return res.status(400).json({ success: false, message: "Minimum CGPA must be between 0 and 10." });
+        const drive = await PlacementDrive.findByIdAndUpdate(id, { $set: updates }, { new: true, runValidators: true });
+        if (!drive) return res.status(404).json({ success: false, message: "Placement drive not found." });
+        return res.status(200).json({ success: true, drive });
+    } catch (error) {
+        console.error("Update placement drive error:", error);
+        return res.status(500).json({ success: false, message: "Failed to update placement drive." });
+    }
+}
