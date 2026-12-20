@@ -54,6 +54,13 @@ const studentSchema = new mongoose.Schema(
             type: String
         },
 
+        // Faculty can be assigned to more than one department.
+        // For students, the existing single branch field remains in use.
+        branches: {
+            type: [String],
+            default: []
+        },
+
         graduationYear: {
             type: Number
         }
