@@ -2,6 +2,7 @@ import "./PlacementOfficerDashboard.css";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { apiRequest } from "../services/api";
+import { getDepartmentDisplayName } from "../constants/departments";
 
 const PlacementOfficerDashboard = () => {
     const [stats, setStats] = useState(null);
@@ -88,7 +89,7 @@ const PlacementOfficerDashboard = () => {
                     <div className="distribution-grid">
                         {stats.branchStats.map((branch) => {
                             const percent = stats.totalStudents ? Math.round((branch.count / stats.totalStudents) * 100) : 0;
-                            return <div className="distribution-item" key={branch._id}><div className="distribution-label"><span>{branch._id || "Unknown"}</span><strong>{branch.count} <small>({percent}%)</small></strong></div><div className="progress-track"><div className="progress-fill" style={{ width: percent + "%" }} /></div></div>;
+                            return <div className="distribution-item" key={branch._id}><div className="distribution-label"><span>{branch._id ? getDepartmentDisplayName(branch._id) : "Unknown"}</span><strong>{branch.count} <small>({percent}%)</small></strong></div><div className="progress-track"><div className="progress-fill" style={{ width: percent + "%" }} /></div></div>;
                         })}
                     </div>
                 </section>
