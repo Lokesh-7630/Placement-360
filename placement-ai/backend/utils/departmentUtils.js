@@ -45,10 +45,10 @@ export const normalizeDepartmentList = values => {
 const ENTC_MATCH_PATTERNS = [
     /^ENTC$/i,
     /^EXTC$/i,
-    /^E\\s*&\\s*TC$/i,
-    /^E\\s+AND\\s+TC(?:\\s+ENGINEERING)?$/i,
-    /^ELECTRONICS\\s*(?:&|AND)\\s*TELECOMMUNICATIONS?(?:\\s+ENGINEERING)?$/i,
-    /^ELECTRONICS\\s*(?:&|AND)\\s*TELECOM(?:MUNICATIONS?)?(?:\\s+ENGINEERING)?$/i
+    /^E\s*&\s*TC$/i,
+    /^E\s+AND\s+TC(?:\s+ENGINEERING)?$/i,
+    /^ELECTRONICS\s*(?:&|AND)\s*TELECOMMUNICATIONS?(?:\s+ENGINEERING)?$/i,
+    /^ELECTRONICS\s*(?:&|AND)\s*TELECOM(?:MUNICATIONS?)?(?:\s+ENGINEERING)?$/i
 ];
 
 export const getDepartmentMatchValues = department => {
