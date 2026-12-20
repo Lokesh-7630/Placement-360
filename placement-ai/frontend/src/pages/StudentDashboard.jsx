@@ -18,6 +18,8 @@ function StudentDashboard() {
     });
 
     const [recentInterviews, setRecentInterviews] = useState([]);
+    const [mentorFeedback, setMentorFeedback] = useState([]);
+    const [mentorFeedbackError, setMentorFeedbackError] = useState("");
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
@@ -100,6 +102,14 @@ const fetchDashboard = async () => {
             })
         );
 
+        try {
+            const mentoringData = await apiRequest("/students/me/mentor-feedback");
+            setMentorFeedback(mentoringData.feedback || []);
+            setMentorFeedbackError("");
+        } catch (feedbackErr) {
+            setMentorFeedbackError(feedbackErr.message || "Unable to load faculty feedback.");
+        }
+
     } catch (err) {
         setError(err.message);
     } finally {
@@ -119,6 +129,7 @@ const menuItems = [
     { icon: "✧", name: "AI Mock Interview", path: "/ai-interview" },
     { icon: "▤", name: "Placement Drives", path: "/student-placement-drives" },
     { icon: "▤", name: "Interview History", path: "/interview-history" },
+    { icon: "✉", name: "Mentor Feedback", section: "mentor-feedback" },
     { icon: "◎", name: "Skill Gap Analysis" },
     { icon: "↗", name: "Learning Roadmap" }
 ];
@@ -138,9 +149,11 @@ const menuItems = [
         <div
             key={item.name}
             className={`nav-item ${item.active ? "active" : ""}`}
-           onClick={() => handleMenuClick(item)}
+           onClick={() => item.section
+                ? document.getElementById(item.section)?.scrollIntoView({ behavior: "smooth" })
+                : handleMenuClick(item)}
             style={{
-                cursor: item.path ? "pointer" : "default"
+                cursor: item.path || item.section ? "pointer" : "default"
             }}
         >
             <span>{item.icon}</span>
@@ -322,6 +335,57 @@ const menuItems = [
                                 </div>
                             </div>
 
+                        </section>
+
+                        <section className="mentor-feedback-section" id="mentor-feedback">
+                            <div className="mentor-feedback-heading">
+                                <div>
+                                    <p>FACULTY GUIDANCE</p>
+                                    <h3>Mentor feedback</h3>
+                                    <span>Notes and action items shared by your department faculty.</span>
+                                </div>
+                                <strong>{mentorFeedback.length} {mentorFeedback.length === 1 ? "note" : "notes"}</strong>
+                            </div>
+
+                            {mentorFeedbackError ? (
+                                <p className="mentor-feedback-empty error">{mentorFeedbackError}</p>
+                            ) : mentorFeedback.length === 0 ? (
+                                <div className="mentor-feedback-empty">
+                                    <b>No mentoring notes yet</b>
+                                    <p>Your faculty feedback and follow-up tasks will appear here when shared.</p>
+                                </div>
+                            ) : (
+                                <div className="mentor-feedback-list">
+                                    {mentorFeedback.map(note => (
+                                        <article className="mentor-feedback-card" key={note._id}>
+                                            <div className="mentor-feedback-card-top">
+                                                <div>
+                                                    <b>{note.facultyId?.name || "Faculty member"}</b>
+                                                    <small>{new Date(note.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</small>
+                                                </div>
+                                                <span className={"mentor-status " + (note.status || "pending")}>
+                                                    {(note.status || "pending").replace("_", " ")}
+                                                </span>
+                                            </div>
+                                            <p className="mentor-feedback-message">{note.feedback}</p>
+                                            {note.strengths?.length > 0 && (
+                                                <div className="mentor-feedback-detail"><b>Strengths</b><span>{note.strengths.join(" · ")}</span></div>
+                                            )}
+                                            {note.improvementAreas?.length > 0 && (
+                                                <div className="mentor-feedback-detail"><b>Areas to improve</b><span>{note.improvementAreas.join(" · ")}</span></div>
+                                            )}
+                                            {note.actionItems?.length > 0 && (
+                                                <div className="mentor-feedback-detail"><b>Action items</b><span>{note.actionItems.join(" · ")}</span></div>
+                                            )}
+                                            {note.followUpDate && (
+                                                <div className="mentor-feedback-followup">
+                                                    Follow-up date: {new Date(note.followUpDate).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                                                </div>
+                                            )}
+                                        </article>
+                                    ))}
+                                </div>
+                            )}
                         </section>
 
                         <section className="quick-section">
