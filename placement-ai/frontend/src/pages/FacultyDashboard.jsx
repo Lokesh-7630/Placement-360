@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { apiRequest } from "../services/api";
+import { normalizeDepartmentList, getDepartmentDisplayName } from "../constants/departments";
 import "./FacultyDashboard.css";
 
 export default function FacultyDashboard() {
@@ -99,10 +100,14 @@ export default function FacultyDashboard() {
     const stats = data?.stats || {};
     const students = Array.isArray(data?.students) ? data.students : [];
     const facultyName = data?.faculty?.name || "Faculty member";
-    const branches = Array.isArray(data?.faculty?.branches) && data.faculty.branches.length
-        ? data.faculty.branches
-        : (data?.faculty?.branch ? [data.faculty.branch] : []);
-    const branchLabel = branches.length ? branches.join(", ") : "Department not assigned";
+    const branches = normalizeDepartmentList(
+        Array.isArray(data?.faculty?.branches) && data.faculty.branches.length
+            ? data.faculty.branches
+            : (data?.faculty?.branch ? [data.faculty.branch] : [])
+    );
+    const branchLabel = branches.length
+        ? branches.map(getDepartmentDisplayName).join(", ")
+        : "Department not assigned";
     const firstName = facultyName.split(/\s+/).filter(Boolean)[0] || "there";
     const initials = facultyName.split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0]).join("").toUpperCase() || "F";
     const completion = stats.interviews ? Math.round((stats.completedInterviews / stats.interviews) * 100) : 0;
