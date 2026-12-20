@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { apiRequest } from "../services/api";
 import "./PlacementDrives.css";
+import { getDepartmentDisplayName } from "../constants/departments";
 
 const initialForm = {
     companyName: "", jobRole: "", jobDescription: "", location: "",
@@ -160,7 +161,7 @@ export default function PlacementDrives() {
                                         <span><small>DEADLINE</small><strong>{drive.applicationDeadline ? new Date(drive.applicationDeadline).toLocaleDateString("en-IN") : "—"}</strong></span>
                                         <span><small>MIN. CGPA</small><strong>{drive.minimumCGPA ?? "Not specified"}</strong></span>
                                     </div>
-                                    {drive.eligibleBranches?.length > 0 && <p className="drive-detail"><b>Branches:</b> {drive.eligibleBranches.join(", ")}</p>}
+                                    {drive.eligibleBranches?.length > 0 && <p className="drive-detail"><b>Branches:</b> {drive.eligibleBranches.map(getDepartmentDisplayName).join(", ")}</p>}
                                     {drive.requiredSkills?.length > 0 && <p className="drive-detail"><b>Skills:</b> {drive.requiredSkills.join(", ")}</p>}
                                     <div className="drive-card-actions">
                                         <label>Update status<select value={drive.status} onChange={event => changeStatus(drive, event.target.value)}><option value="draft">Draft</option><option value="open">Open</option><option value="closed">Closed</option><option value="completed">Completed</option></select></label>
