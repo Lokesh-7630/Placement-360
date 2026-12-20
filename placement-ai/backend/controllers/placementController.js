@@ -565,6 +565,37 @@ export const getFaculty = async (req, res) => {
     }
 };
 
+
+export const getFacultyDashboard = async (req, res) => {
+    try {
+        const facultyUser = await Student.findById(req.user.id).select("name branch role");
+        if (!facultyUser || facultyUser.role !== "faculty") {
+            return res.status(403).json({ success: false, message: "Faculty access required." });
+        }
+        const branch = facultyUser.branch;
+        const studentFilter = { role: "student", branch };
+        const students = await Student.find(studentFilter).select("name email branch graduationYear isActive").sort({ name: 1 });
+        const studentIds = students.map(student => student._id);
+        const interviews = await Interview.find({ studentId: { $in: studentIds } }).select("studentId completed averageScore createdAt").sort({ createdAt: -1 });
+        const completed = interviews.filter(item => item.completed);
+        const averageScore = completed.length ? completed.reduce((sum, item) => sum + (item.averageScore || 0), 0) / completed.length : 0;
+        return res.status(200).json({
+            success: true,
+            faculty: { name: facultyUser.name, branch },
+            stats: { totalStudents: students.length, activeStudents: students.filter(s => s.isActive).length, interviews: interviews.length, completedInterviews: completed.length, averageScore: Math.round(averageScore * 10) / 10 },
+            students: students.map(student => {
+                const studentInterviews = interviews.filter(item => String(item.studentId) === String(student._id));
+                const finished = studentInterviews.filter(item => item.completed);
+                const avg = finished.length ? finished.reduce((sum, item) => sum + (item.averageScore || 0), 0) / finished.length : 0;
+                return { ...student.toObject(), interviewCount: studentInterviews.length, completedInterviews: finished.length, averageScore: Math.round(avg * 10) / 10 };
+            })
+        });
+    } catch (error) {
+        console.error("Faculty dashboard error:", error);
+        return res.status(500).json({ success: false, message: "Failed to load faculty dashboard." });
+    }
+};
+
 export async function getStudentPerformanceAnalytics(req, res) {
     try {
         const totalInterviews = await Interview.countDocuments();
