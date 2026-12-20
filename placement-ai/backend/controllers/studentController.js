@@ -2,6 +2,7 @@
 import Student from "../models/Student.js";
 import mongoose from "mongoose";
 import Interview from "../models/Interview.js";
+import MentorFeedback from "../models/MentorFeedback.js";
 export const createStudent = async (req, res) => {
     try {
         const {
@@ -225,3 +226,30 @@ export const updateStudentProfile = async (req, res) => {
     }
 };
 
+
+export const getStudentMentorFeedback = async (req, res) => {
+    try {
+        const studentId = req.user.id;
+        if (!mongoose.Types.ObjectId.isValid(studentId)) {
+            return res.status(400).json({ success: false, message: "Invalid student ID." });
+        }
+
+        const student = await Student.findById(studentId).select("_id role");
+        if (!student || student.role !== "student") {
+            return res.status(404).json({ success: false, message: "Student profile not found." });
+        }
+
+        const feedback = await MentorFeedback.find({ studentId: student._id })
+            .populate("facultyId", "name")
+            .sort({ createdAt: -1 })
+            .lean();
+
+        return res.status(200).json({ success: true, count: feedback.length, feedback });
+    } catch (error) {
+        console.error("Student mentoring feedback error:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Failed to retrieve mentoring feedback."
+        });
+    }
+};
