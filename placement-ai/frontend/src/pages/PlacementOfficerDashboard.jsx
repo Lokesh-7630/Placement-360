@@ -76,7 +76,8 @@ const PlacementOfficerDashboard = () => {
                     <div className="section-heading"><div><span className="section-kicker">QUICK ACCESS</span><h2>Manage your workspace</h2></div></div>
                     <div className="quick-actions">
                         <Link to="/placement-students" className="action-card"><span className="action-icon blue">♙</span><div><h3>Student Management</h3><p>Import, search, filter, activate or deactivate student accounts.</p></div><span className="action-arrow">→</span></Link>
-                        <Link to="/placement-faculty" className="action-card"><span className="action-icon blue">♧</span><div><h3>Faculty Management</h3><p>Create faculty accounts, assign departments, and send secure activation invitations.</p></div><span className="action-arrow">→</span></Link>\n                        <Link to="/placement-analytics" className="action-card"><span className="action-icon violet">▥</span><div><h3>Placement Analytics</h3><p>Review interview results, student rankings, and branch performance.</p></div><span className="action-arrow">→</span></Link>
+                        <Link to="/placement-faculty" className="action-card"><span className="action-icon blue">♧</span><div><h3>Faculty Management</h3><p>Create faculty accounts, assign departments, and send secure activation invitations.</p></div><span className="action-arrow">→</span></Link>
+                        <Link to="/placement-analytics" className="action-card"><span className="action-icon violet">▥</span><div><h3>Placement Analytics</h3><p>Review interview results, student rankings, and branch performance.</p></div><span className="action-arrow">→</span></Link>
                     </div>
                 </section>
 
