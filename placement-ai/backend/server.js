@@ -26,7 +26,9 @@ app.use("/api/interviews", interviewRoutes);
 app.use("/api/ml", mlRoutes);
 app.use("/api/students", studentRoutes);
 const PORT = process.env.PORT || 5000;
- connectDB();
+
+await connectDB();
+
 app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
 });
