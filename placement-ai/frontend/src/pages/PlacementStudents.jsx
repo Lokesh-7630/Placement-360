@@ -17,7 +17,6 @@ const PlacementStudents = () => {
 
     const fetchStudents = async () => {
         try {
-            setLoading(true);
             setError("");
 
             const params = new URLSearchParams({
@@ -68,7 +67,11 @@ const PlacementStudents = () => {
     };
 
     useEffect(() => {
-        fetchStudents();
+        const timer = setTimeout(() => {
+            fetchStudents();
+        }, search ? 300 : 0);
+
+        return () => clearTimeout(timer);
     }, [page, search, statusFilter, branchFilter, yearFilter]);
 
     if (loading) {
