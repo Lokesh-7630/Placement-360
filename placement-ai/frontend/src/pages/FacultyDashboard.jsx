@@ -34,7 +34,10 @@ export default function FacultyDashboard() {
     const stats = data?.stats || {};
     const students = Array.isArray(data?.students) ? data.students : [];
     const facultyName = data?.faculty?.name || "Faculty member";
-    const branch = data?.faculty?.branch || "Department not assigned";
+    const branches = Array.isArray(data?.faculty?.branches) && data.faculty.branches.length
+        ? data.faculty.branches
+        : (data?.faculty?.branch ? [data.faculty.branch] : []);
+    const branchLabel = branches.length ? branches.join(", ") : "Department not assigned";
     const firstName = facultyName.split(/\s+/).filter(Boolean)[0] || "there";
     const initials = facultyName.split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0]).join("").toUpperCase() || "F";
     const completion = stats.interviews ? Math.round((stats.completedInterviews / stats.interviews) * 100) : 0;
@@ -94,14 +97,14 @@ export default function FacultyDashboard() {
                         <h1>Welcome back, <em>{firstName}.</em></h1>
                         <p>Follow student participation, review mock interview progress, and help your department move forward.</p>
                         <div className="faculty-tags">
-                            <span>⌂ &nbsp;{branch}</span>
+                            <span>⌂ &nbsp;{branchLabel}</span>
                             <span><i /> Department overview</span>
                         </div>
                     </div>
                     <div className="faculty-hero-side">
                         <div className="faculty-orbit orbit-a" /><div className="faculty-orbit orbit-b" />
                         <small>YOUR DEPARTMENT</small>
-                        <strong>{branch}</strong>
+                        <strong>{branchLabel}</strong>
                         <p>{stats.totalStudents ?? 0} students currently assigned</p>
                         <div className="faculty-side-foot"><i /> Placement readiness workspace</div>
                     </div>
@@ -131,7 +134,7 @@ export default function FacultyDashboard() {
                 <section className="faculty-section faculty-performance">
                     <div className="faculty-section-head performance-head">
                         <div><p className="faculty-section-kicker">STUDENT PROGRESS</p><h2>Student performance</h2>
-                            <p className="faculty-description">Mock interview activity and readiness indicators for students in {branch}.</p>
+                            <p className="faculty-description">Mock interview activity and readiness indicators for students in {branchLabel}.</p>
                         </div>
                         <span className="faculty-count">{students.length} {students.length === 1 ? "student" : "students"}</span>
                     </div>
@@ -140,8 +143,8 @@ export default function FacultyDashboard() {
                             <div className="faculty-empty-art">
                                 <span className="person person-a" /><span className="person person-b" /><span className="person person-c" /><b>+</b>
                             </div>
-                            <h3>No students in {branch} yet</h3>
-                            <p>Students will appear here automatically when the Placement Officer adds them with the <strong>{branch}</strong> branch assigned.</p>
+                            <h3>No students in {branchLabel} yet</h3>
+                            <p>Students will appear here automatically when the Placement Officer adds them with the <strong>{branchLabel}</strong> branch assigned.</p>
                             <div className="faculty-empty-hint"><b>i</b> This dashboard only shows students from your assigned department.</div>
                         </div>
                     ) : (
