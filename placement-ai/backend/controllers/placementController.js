@@ -5,11 +5,10 @@ import ExcelJS from "exceljs";
 import Student from "../models/Student.js";
 import { randomBytes, createHash } from "crypto";
 import { sendInvitationEmail } from "../config/emailService.js";
+import { normalizeDepartment, normalizeDepartmentList, getDepartmentMatchValues, expandDepartmentMatchValues } from "../utils/departmentUtils.js";
 
-const normalizeFacultyBranches = (branches, fallbackBranch = "") => {
-    const submitted = Array.isArray(branches) ? branches : [fallbackBranch];
-    return [...new Set(submitted.map(value => String(value || "").trim()).filter(Boolean))];
-};
+const normalizeFacultyBranches = (branches, fallbackBranch = "") =>
+    normalizeDepartmentList(Array.isArray(branches) ? branches : [fallbackBranch]);
 
 // Bulk import students from Excel
 
@@ -137,7 +136,7 @@ export const importStudents = async (req, res) => {
             validStudents.push({
                 name,
                 email,
-                branch,
+                branch: normalizeDepartment(branch),
                 graduationYear,
                 skills: skillsValue
                     ? skillsValue.split(",").map(skill => skill.trim()).filter(Boolean)
@@ -331,7 +330,7 @@ export const getPlacementStudents = async (req, res) => {
 
         // Filter by branch
         if (branch) {
-            filter.branch = branch;
+            filter.branch = { $in: getDepartmentMatchValues(branch) };
         }
 
         // Filter by graduation year
@@ -646,7 +645,7 @@ export const getFacultyDashboard = async (req, res) => {
         }
 
         const branches = normalizeFacultyBranches(facultyUser.branches, facultyUser.branch);
-        const studentFilter = { role: "student", branch: { $in: branches } };
+        const studentFilter = { role: "student", branch: { $in: expandDepartmentMatchValues(branches) } };
         const students = await Student.find(studentFilter)
             .select("name email branch graduationYear isActive")
             .sort({ branch: 1, name: 1 });
@@ -713,7 +712,7 @@ export async function getFacultyStudentPerformance(req, res) {
         const student = await Student.findOne({
             _id: studentId,
             role: "student",
-            branch: { $in: assignedBranches }
+            branch: { $in: expandDepartmentMatchValues(assignedBranches) }
         }).select("name email branch graduationYear skills isActive");
 
         if (!student) {
@@ -1049,7 +1048,7 @@ export async function createPlacementDrive(req, res) {
         const drive = await PlacementDrive.create({
             companyName: companyName.trim(), jobRole: jobRole.trim(),
             jobDescription: String(jobDescription).trim(), location: String(location).trim(),
-            packageLPA: numericPackage, eligibleBranches: cleanStrings(eligibleBranches),
+            packageLPA: numericPackage, eligibleBranches: normalizeDepartmentList(cleanStrings(eligibleBranches)),
             graduationYears: years, minimumCGPA: numericCGPA,
             requiredSkills: cleanStrings(requiredSkills), applicationDeadline: deadline,
             driveDate: scheduledDate, status, createdBy: req.user.id
@@ -1092,6 +1091,12 @@ export async function updatePlacementDrive(req, res) {
         const allowed = ["companyName", "jobRole", "jobDescription", "location", "packageLPA", "eligibleBranches", "graduationYears", "minimumCGPA", "requiredSkills", "applicationDeadline", "driveDate", "status"];
         const updates = {};
         for (const key of allowed) if (req.body[key] !== undefined) updates[key] = req.body[key];
+        if (updates.eligibleBranches !== undefined) {
+            const submittedBranches = Array.isArray(updates.eligibleBranches)
+                ? updates.eligibleBranches
+                : String(updates.eligibleBranches || "").split(",");
+            updates.eligibleBranches = normalizeDepartmentList(submittedBranches);
+        }
         if (updates.companyName !== undefined && !String(updates.companyName).trim()) return res.status(400).json({ success: false, message: "Company name cannot be empty." });
         if (updates.jobRole !== undefined && !String(updates.jobRole).trim()) return res.status(400).json({ success: false, message: "Job role cannot be empty." });
         if (updates.status !== undefined && !["draft", "open", "closed", "completed"].includes(updates.status)) return res.status(400).json({ success: false, message: "Invalid placement drive status." });
@@ -1111,8 +1116,9 @@ import PlacementApplication from "../models/PlacementApplication.js";
 
 function checkDriveEligibility(drive, student) {
     const reasons = [];
-    const branch = String(student.branch || "").trim().toLowerCase();
-    if (drive.eligibleBranches?.length && !drive.eligibleBranches.some(value => String(value).trim().toLowerCase() === branch)) {
+    const branch = normalizeDepartment(student.branch);
+    const eligibleBranches = normalizeDepartmentList(drive.eligibleBranches || []);
+    if (eligibleBranches.length && !eligibleBranches.includes(branch)) {
         reasons.push("Your branch is not included in this drive.");
     }
     if (drive.graduationYears?.length && !drive.graduationYears.includes(Number(student.graduationYear))) {
