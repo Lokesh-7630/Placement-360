@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { apiRequest } from "../services/api";
+import { getDepartmentDisplayName } from "../constants/departments";
 import "./StudentPlacementDrives.css";
 
 export default function StudentPlacementDrives() {
@@ -71,7 +72,7 @@ export default function StudentPlacementDrives() {
                 <div className="student-drive-count"><strong>{drives.length}</strong><small>Open drives</small></div>
             </header>
             <section className="student-drive-profile">
-                <div><b>Your profile</b><p>{student.branch || "Branch not set"} · Batch {student.graduationYear || "Not set"}</p></div>
+                <div><b>Your profile</b><p>{student.branch ? getDepartmentDisplayName(student.branch) : "Branch not set"} · Batch {student.graduationYear || "Not set"}</p></div>
                 <div className="student-drive-skills"><small>Skills</small><span>{student.skills?.length ? student.skills.join(" · ") : "Add skills in My Profile to improve eligibility matching."}</span></div>
             </section>
             {message && <div className="student-drive-alert success">{message}</div>}
@@ -83,7 +84,7 @@ export default function StudentPlacementDrives() {
                         {drive.jobDescription && <p className="student-drive-description">{drive.jobDescription}</p>}
                         <div className="student-drive-facts"><div><small>PACKAGE</small><b>{drive.packageLPA != null ? `₹${drive.packageLPA} LPA` : "Not specified"}</b></div><div><small>APPLY BY</small><b>{new Date(drive.applicationDeadline).toLocaleDateString("en-IN")}</b></div><div><small>DRIVE DATE</small><b>{drive.driveDate ? new Date(drive.driveDate).toLocaleDateString("en-IN") : "To be announced"}</b></div></div>
                         <div className="student-drive-eligibility"><b>{drive.eligibility?.eligible ? "✓ Profile matches listed criteria" : "Eligibility check"}</b>{drive.eligibility?.reasons?.length ? <ul>{drive.eligibility.reasons.map((reason,index)=><li key={index}>{reason}</li>)}</ul> : <p>Branch, batch and required skills match this drive.</p>}</div>
-                        {drive.eligibleBranches?.length > 0 && <p className="student-drive-tags"><b>Branches:</b> {drive.eligibleBranches.join(", ")}</p>}
+                        {drive.eligibleBranches?.length > 0 && <p className="student-drive-tags"><b>Branches:</b> {drive.eligibleBranches.map(getDepartmentDisplayName).join(", ")}</p>}
                         {drive.requiredSkills?.length > 0 && <p className="student-drive-tags"><b>Required skills:</b> {drive.requiredSkills.join(", ")}</p>}
                         {drive.application ? <button className="student-applied-btn" disabled>✓ Applied · {drive.application.status}</button> : <button className="student-apply-btn" disabled={!drive.eligibility?.eligible || applying === drive._id} onClick={() => apply(drive)}>{applying === drive._id ? "Submitting…" : drive.eligibility?.eligible ? "Apply now →" : "Not eligible"}</button>}
                     </article>)}
