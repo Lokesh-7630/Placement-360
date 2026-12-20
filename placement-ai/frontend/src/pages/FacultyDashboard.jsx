@@ -11,6 +11,10 @@ export default function FacultyDashboard() {
     const [selectedStudent, setSelectedStudent] = useState(null);
     const [detailLoading, setDetailLoading] = useState(false);
     const [detailError, setDetailError] = useState("");
+    const [mentorSaving, setMentorSaving] = useState(false);
+    const [mentorError, setMentorError] = useState("");
+    const [mentorForm, setMentorForm] = useState({ feedback: "", strengths: "", improvementAreas: "", actionItems: "", followUpDate: "" });
+
 
     const navigate = useNavigate();
 
@@ -40,6 +44,49 @@ export default function FacultyDashboard() {
             setDetailError(err.message || "Unable to load student performance.");
         } finally {
             setDetailLoading(false);
+        }
+    };
+
+
+    const saveMentorFeedback = async (event) => {
+        event.preventDefault();
+        if (!selectedStudent?.student?._id) return;
+        setMentorSaving(true);
+        setMentorError("");
+        const toList = value => value.split(",").map(item => item.trim()).filter(Boolean);
+        try {
+            const result = await apiRequest(`/placement/faculty/students/${selectedStudent.student._id}/feedback`, {
+                method: "POST",
+                body: JSON.stringify({
+                    feedback: mentorForm.feedback,
+                    strengths: toList(mentorForm.strengths),
+                    improvementAreas: toList(mentorForm.improvementAreas),
+                    actionItems: toList(mentorForm.actionItems),
+                    followUpDate: mentorForm.followUpDate || null
+                })
+            });
+            setSelectedStudent(current => ({ ...current, mentorFeedback: [result.note, ...(current.mentorFeedback || [])] }));
+            setMentorForm({ feedback: "", strengths: "", improvementAreas: "", actionItems: "", followUpDate: "" });
+        } catch (err) {
+            setMentorError(err.message || "Unable to save mentoring feedback.");
+        } finally {
+            setMentorSaving(false);
+        }
+    };
+
+    const updateMentorStatus = async (noteId, status) => {
+        if (!selectedStudent?.student?._id) return;
+        try {
+            const result = await apiRequest(`/placement/faculty/students/${selectedStudent.student._id}/feedback/${noteId}/status`, {
+                method: "PATCH",
+                body: JSON.stringify({ status })
+            });
+            setSelectedStudent(current => ({
+                ...current,
+                mentorFeedback: (current.mentorFeedback || []).map(note => note._id === noteId ? result.note : note)
+            }));
+        } catch (err) {
+            setMentorError(err.message || "Unable to update mentoring status.");
         }
     };
 
@@ -243,6 +290,37 @@ export default function FacultyDashboard() {
                                             </article>
                                         ))
                                     }
+                                    <section className="faculty-mentoring-section">
+                                        <div className="faculty-mentoring-heading"><div><h3>Mentoring & follow-up</h3><p>Record guidance and track the student's next steps.</p></div></div>
+                                        <form className="faculty-mentoring-form" onSubmit={saveMentorFeedback}>
+                                            <label>Mentor feedback<textarea required maxLength={2000} value={mentorForm.feedback} onChange={e => setMentorForm(current => ({...current, feedback:e.target.value}))} placeholder="Write constructive feedback based on the student's performance..." /></label>
+                                            <div className="faculty-mentor-fields">
+                                                <label>Strengths <small>Separate items with commas</small><input value={mentorForm.strengths} onChange={e => setMentorForm(current => ({...current, strengths:e.target.value}))} placeholder="Good fundamentals, clear communication" /></label>
+                                                <label>Areas to improve <small>Separate items with commas</small><input value={mentorForm.improvementAreas} onChange={e => setMentorForm(current => ({...current, improvementAreas:e.target.value}))} placeholder="Problem solving, SQL joins" /></label>
+                                                <label className="faculty-mentor-wide">Action items <small>Separate items with commas</small><input value={mentorForm.actionItems} onChange={e => setMentorForm(current => ({...current, actionItems:e.target.value}))} placeholder="Solve 5 SQL problems, revise React hooks" /></label>
+                                                <label>Follow-up date<input type="date" value={mentorForm.followUpDate} onChange={e => setMentorForm(current => ({...current, followUpDate:e.target.value}))} /></label>
+                                            </div>
+                                            {mentorError && <p className="faculty-detail-error">{mentorError}</p>}
+                                            <button className="faculty-primary faculty-mentor-submit" type="submit" disabled={mentorSaving}>{mentorSaving ? "Saving…" : "Save mentoring note"}</button>
+                                        </form>
+                                        <h4 className="faculty-mentor-history-title">Previous mentoring notes</h4>
+                                        {(selectedStudent.mentorFeedback || []).length === 0 ? <p className="faculty-detail-message">No mentoring notes recorded yet.</p> :
+                                            selectedStudent.mentorFeedback.map(note => (
+                                                <article className="faculty-mentor-note" key={note._id}>
+                                                    <div className="faculty-mentor-note-top"><div><b>{note.facultyId?.name || "Faculty"}</b><small>{new Date(note.createdAt).toLocaleDateString()}</small></div>
+                                                        <select aria-label="Mentoring progress status" value={note.status} onChange={e => updateMentorStatus(note._id, e.target.value)}>
+                                                            <option value="pending">Pending</option><option value="in_progress">In progress</option><option value="completed">Completed</option>
+                                                        </select>
+                                                    </div>
+                                                    <p>{note.feedback}</p>
+                                                    {note.strengths?.length > 0 && <small><b>Strengths:</b> {note.strengths.join(", ")}</small>}
+                                                    {note.improvementAreas?.length > 0 && <small><b>Improve:</b> {note.improvementAreas.join(", ")}</small>}
+                                                    {note.actionItems?.length > 0 && <small><b>Action items:</b> {note.actionItems.join(", ")}</small>}
+                                                    {note.followUpDate && <small><b>Follow-up:</b> {new Date(note.followUpDate).toLocaleDateString()}</small>}
+                                                </article>
+                                            ))
+                                        }
+                                    </section>
                                 </>
                             )}
                         </section>
