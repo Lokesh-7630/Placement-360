@@ -264,7 +264,7 @@ export default function FacultyDashboard() {
                         <section className="faculty-detail-modal" role="dialog" aria-modal="true" aria-label="Student performance details" onClick={event => event.stopPropagation()}>
                             <div className="faculty-detail-head">
                                 <div><p className="faculty-section-kicker">STUDENT PERFORMANCE</p><h2>{selectedStudent?.student?.name || "Student details"}</h2>
-                                    {selectedStudent?.student && <p>{selectedStudent.student.email} · {selectedStudent.student.branch} · Graduation {selectedStudent.student.graduationYear || "—"}</p>}</div>
+                                    {selectedStudent?.student && <p>{selectedStudent.student.email} · {getDepartmentDisplayName(selectedStudent.student.branch)} · Graduation {selectedStudent.student.graduationYear || "—"}</p>}</div>
                                 <button className="faculty-detail-close" onClick={() => { setSelectedStudent(null); setDetailError(""); }} disabled={detailLoading}>×</button>
                             </div>
                             {detailLoading ? <p className="faculty-detail-message">Loading student performance…</p> : detailError ? <p className="faculty-detail-error">{detailError}</p> : selectedStudent && (
