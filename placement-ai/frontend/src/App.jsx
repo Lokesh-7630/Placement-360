@@ -17,6 +17,7 @@ import StudentPerformanceAnalytics from "./pages/StudentPerformanceAnalytics";
 import SetStudentPassword from "./pages/SetStudentPassword";
 import FacultyManagement from "./pages/FacultyManagement";
 import FacultyDashboard from "./pages/FacultyDashboard";
+import PlacementDrives from "./pages/PlacementDrives";
 
 function App() {
     return (
@@ -38,6 +39,7 @@ function App() {
                     <Route path="/placement-dashboard" element={<PlacementOfficerDashboard />} />
                     <Route path="/placement-students" element={<PlacementStudents />} />
                     <Route path="/placement-faculty" element={<FacultyManagement />} />
+                    <Route path="/placement-drives" element={<PlacementDrives />} />
                 </Route>
                 <Route path="/interview-results/:interviewId" element={<InterviewResults />} />
                 <Route path="/skill-gap-analysis/:interviewId" element={<SkillGapAnalysis />} />
