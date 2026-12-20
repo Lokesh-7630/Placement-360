@@ -11,7 +11,9 @@ import {
     getFaculty,
     updateFaculty,
     getFacultyDashboard,
-    getFacultyStudentPerformance
+    getFacultyStudentPerformance,
+    createFacultyMentorFeedback,
+    updateFacultyMentorFeedbackStatus
 } from "../controllers/placementController.js";
 import { protect, authorize } from "../middleware/authMiddleware.js";
 import upload from "../middleware/uploadMiddleware.js";
@@ -31,5 +33,7 @@ router.get("/faculty", protect, authorize("placementOfficer", "admin"), getFacul
 router.patch("/faculty/:id", protect, authorize("placementOfficer", "admin"), updateFaculty);
 router.get("/faculty/dashboard", protect, authorize("faculty"), getFacultyDashboard);
 router.get("/faculty/students/:studentId/performance", protect, authorize("faculty"), getFacultyStudentPerformance);
+router.post("/faculty/students/:studentId/feedback", protect, authorize("faculty"), createFacultyMentorFeedback);
+router.patch("/faculty/students/:studentId/feedback/:feedbackId/status", protect, authorize("faculty"), updateFacultyMentorFeedbackStatus);
 
 export default router;
