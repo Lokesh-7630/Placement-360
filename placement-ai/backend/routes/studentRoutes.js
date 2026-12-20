@@ -4,7 +4,8 @@ import express from "express";
 import {
     createStudent,
     getStudentDashboard,
-    updateStudentProfile
+    updateStudentProfile,
+    getStudentMentorFeedback
 } from "../controllers/studentController.js";
 
 import { protect, authorize } from "../middleware/authMiddleware.js";
@@ -18,6 +19,13 @@ router.get(
     protect,
     authorize("student"),
     getStudentDashboard
+);
+
+router.get(
+    "/me/mentor-feedback",
+    protect,
+    authorize("student"),
+    getStudentMentorFeedback
 );
 
 // Update student profile
