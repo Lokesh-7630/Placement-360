@@ -49,6 +49,7 @@ const PlacementOfficerDashboard = () => {
                     <Link className="nav-link active" to="/placement-dashboard">Dashboard</Link>
                     <Link className="nav-link" to="/placement-students">Manage Students</Link>
                     <Link className="nav-link" to="/placement-analytics">Analytics</Link>
+                    <Link className="nav-link" to="/placement-drives">Placement Drives</Link>
                 </div>
                 <button className="logout-button" onClick={handleLogout}>Log out <span>↗</span></button>
             </nav>
@@ -78,6 +79,7 @@ const PlacementOfficerDashboard = () => {
                         <Link to="/placement-students" className="action-card"><span className="action-icon blue">♙</span><div><h3>Student Management</h3><p>Import, search, filter, activate or deactivate student accounts.</p></div><span className="action-arrow">→</span></Link>
                         <Link to="/placement-faculty" className="action-card"><span className="action-icon blue">♧</span><div><h3>Faculty Management</h3><p>Create faculty accounts, assign departments, and send secure activation invitations.</p></div><span className="action-arrow">→</span></Link>
                         <Link to="/placement-analytics" className="action-card"><span className="action-icon violet">▥</span><div><h3>Placement Analytics</h3><p>Review interview results, student rankings, and branch performance.</p></div><span className="action-arrow">→</span></Link>
+                        <Link to="/placement-drives" className="action-card"><span className="action-icon blue">↗</span><div><h3>Placement Drive Management</h3><p>Create company drives, set eligibility criteria, and manage application deadlines.</p></div><span className="action-arrow">→</span></Link>
                     </div>
                 </section>
 
