@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { apiRequest } from "../services/api";
 import StudentImport from "../components/StudentImport";
 import "./PlacementStudents.css";
+import { DEPARTMENTS } from "../constants/departments";
 
 const PlacementStudents = () => {
     const [students, setStudents] = useState([]);
@@ -135,11 +136,9 @@ const PlacementStudents = () => {
                         }}
                     >
                         <option value="">All Branches</option>
-                        <option value="CSE">CSE</option>
-                        <option value="IT">IT</option>
-                        <option value="ENTC">ENTC</option>
-                        <option value="Mechanical">Mechanical</option>
-                        <option value="Electrical">Electrical</option>
+                        {DEPARTMENTS.map(department => (
+                            <option value={department} key={department}>{department}</option>
+                        ))}
                     </select>
 
                     <select
