@@ -1,6 +1,7 @@
 const ENTC_ALIAS_KEYS = new Set([
     "ENTC",
     "EXTC",
+    "ETC",
     "EANDTC",
     "EANDTCENGINEERING",
     "ELECTRONICSANDTELECOMMUNICATION",
