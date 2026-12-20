@@ -193,3 +193,24 @@
         grid-template-columns: 1fr;
     }
 }
+
+
+.roadmap-fallback-notice {
+    margin: 18px 0 24px;
+    padding: 16px 18px;
+    border: 1px solid #7c5b22;
+    border-radius: 10px;
+    background: #2a2418;
+    color: #f6d58b;
+}
+.roadmap-fallback-notice strong {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 14px;
+}
+.roadmap-fallback-notice p {
+    margin: 0;
+    color: #dfcea7;
+    font-size: 13px;
+    line-height: 1.6;
+}
