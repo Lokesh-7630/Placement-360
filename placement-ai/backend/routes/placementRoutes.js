@@ -1,5 +1,5 @@
 import express from "express";
-import { importStudents,getPlacementDashboardStats,getPlacementStudents,updateStudentStatus,getStudentPerformanceAnalytics,getTopPerformingStudents,getBranchPerformanceAnalytics } from "../controllers/placementController.js";
+import { importStudents,getPlacementDashboardStats,getPlacementStudents,updateStudentStatus,getStudentPerformanceAnalytics,getTopPerformingStudents,getBranchPerformanceAnalytics,createFaculty,getFaculty } from "../controllers/placementController.js";
 import { protect, authorize } from "../middleware/authMiddleware.js";
 import upload from "../middleware/uploadMiddleware.js";
 
