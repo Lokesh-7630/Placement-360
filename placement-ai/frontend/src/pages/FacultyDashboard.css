@@ -61,3 +61,29 @@
 .faculty-answer-review p{margin:7px 0 0;color:#71819a;font-size:10px;line-height:1.6;white-space:normal}
 .faculty-answer-review p strong{color:#425a7a}
 @media(max-width:600px){.faculty-detail-modal{padding:16px}.faculty-detail-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.faculty-interview-meta>strong{margin-left:0}}
+
+
+.faculty-mentoring-section{margin-top:24px;padding-top:20px;border-top:1px solid #e8edf4}
+.faculty-mentoring-heading{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+.faculty-mentoring-heading h3{margin:0;color:#203755;font-size:15px}
+.faculty-mentoring-heading p{margin:5px 0 0;color:#8290a3;font-size:10px}
+.faculty-mentoring-form{padding:15px;border:1px solid #e5ebf3;border-radius:11px;background:#f9fbfe}
+.faculty-mentoring-form label{display:flex;flex-direction:column;gap:6px;color:#3a506e;font-size:10px;font-weight:800}
+.faculty-mentoring-form label small{color:#94a0b0;font-size:9px;font-weight:500}
+.faculty-mentoring-form textarea,.faculty-mentoring-form input{width:100%;box-sizing:border-box;border:1px solid #dce5f0;border-radius:7px;padding:9px 10px;background:#fff;color:#263d5c;font:inherit;font-size:11px;outline:none}
+.faculty-mentoring-form textarea{min-height:76px;resize:vertical}
+.faculty-mentoring-form textarea:focus,.faculty-mentoring-form input:focus{border-color:#8eb2e4;box-shadow:0 0 0 3px #eaf2ff}
+.faculty-mentor-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.faculty-mentor-wide{grid-column:1/-1}
+.faculty-mentor-submit{margin-top:13px}
+.faculty-mentor-history-title{margin:20px 0 10px;color:#203755;font-size:12px}
+.faculty-mentor-note{margin:10px 0;padding:13px;border:1px solid #e5ebf3;border-radius:10px;background:#fff}
+.faculty-mentor-note-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.faculty-mentor-note-top>div{display:flex;align-items:center;gap:9px}
+.faculty-mentor-note-top b{color:#2b4568;font-size:10px}
+.faculty-mentor-note-top small{color:#8c99aa;font-size:9px}
+.faculty-mentor-note-top select{border:1px solid #dce5f0;border-radius:7px;padding:6px 8px;background:#f8faff;color:#435b7b;font-size:9px}
+.faculty-mentor-note>p{margin:10px 0;color:#566b87;font-size:11px;line-height:1.6;white-space:pre-wrap}
+.faculty-mentor-note>small{display:block;margin-top:6px;color:#7d8da3;font-size:9px;line-height:1.5}
+.faculty-mentor-note>small b{color:#465d7b}
+@media(max-width:600px){.faculty-mentor-fields{grid-template-columns:1fr}.faculty-mentor-wide{grid-column:auto}.faculty-mentor-note-top{align-items:flex-start;flex-direction:column}}
