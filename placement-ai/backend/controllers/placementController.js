@@ -262,6 +262,15 @@ export const getPlacementDashboardStats = async (req, res) => {
             }
         ]);
 
+        const combinedBranchStatsMap = new Map();
+        for (const item of branchStats) {
+            const department = normalizeDepartment(item._id) || "Unknown";
+            combinedBranchStatsMap.set(department, (combinedBranchStatsMap.get(department) || 0) + item.count);
+        }
+        const combinedBranchStats = [...combinedBranchStatsMap.entries()]
+            .map(([department, count]) => ({ _id: department, count }))
+            .sort((a, b) => b.count - a.count);
+
         const graduationYearStats = await Student.aggregate([
             {
                 $match: {
@@ -285,7 +294,7 @@ export const getPlacementDashboardStats = async (req, res) => {
                 totalStudents,
                 activeStudents,
                 inactiveStudents,
-                branchStats,
+                branchStats: combinedBranchStats,
                 graduationYearStats
             }
         });
@@ -666,7 +675,13 @@ export const getFacultyDashboard = async (req, res) => {
             const studentInterviews = interviews.filter(item => String(item.studentId) === String(student._id));
             const finished = studentInterviews.filter(item => item.completed && item.averageScore > 0);
             const avg = finished.length ? finished.reduce((sum, item) => sum + item.averageScore, 0) / finished.length : 0;
-            return { ...student.toObject(), interviewCount: studentInterviews.length, completedInterviews: finished.length, averageScore: Math.round(avg * 10) / 10 };
+            return {
+                ...student.toObject(),
+                branch: normalizeDepartment(student.branch),
+                interviewCount: studentInterviews.length,
+                completedInterviews: finished.length,
+                averageScore: Math.round(avg * 10) / 10
+            };
         });
         const scoredStudents = studentRows.filter(student => student.completedInterviews > 0);
         const readiness = {
@@ -942,10 +957,15 @@ export async function getTopPerformingStudents(req, res) {
             }
         ]);
 
+        const normalizedTopStudents = topStudents.map(student => ({
+            ...student,
+            branch: normalizeDepartment(student.branch)
+        }));
+
         return res.status(200).json({
             success: true,
-            count: topStudents.length,
-            topStudents
+            count: normalizedTopStudents.length,
+            topStudents: normalizedTopStudents
         });
 
     } catch (error) {
@@ -994,9 +1014,33 @@ export async function getBranchPerformanceAnalytics(req, res) {
             }
         ]);
 
+        const combinedBranches = new Map();
+        for (const item of branchAnalytics) {
+            const department = normalizeDepartment(item._id) || "Unknown";
+            const existing = combinedBranches.get(department) || {
+                _id: department,
+                totalInterviews: 0,
+                totalScore: 0,
+                highestScore: 0
+            };
+            existing.totalInterviews += item.totalInterviews;
+            existing.totalScore += item.averageScore * item.totalInterviews;
+            existing.highestScore = Math.max(existing.highestScore, item.highestScore || 0);
+            combinedBranches.set(department, existing);
+        }
+
+        const normalizedBranchAnalytics = [...combinedBranches.values()]
+            .map(item => ({
+                _id: item._id,
+                totalInterviews: item.totalInterviews,
+                averageScore: item.totalInterviews ? item.totalScore / item.totalInterviews : 0,
+                highestScore: item.highestScore
+            }))
+            .sort((a, b) => b.averageScore - a.averageScore);
+
         return res.status(200).json({
             success: true,
-            branches: branchAnalytics
+            branches: normalizedBranchAnalytics
         });
 
     } catch (error) {
