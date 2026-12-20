@@ -833,7 +833,7 @@ export async function updateFacultyMentorFeedbackStatus(req, res) {
             return res.status(404).json({ success: false, message: "Student not found in your assigned departments." });
         }
         const note = await MentorFeedback.findOneAndUpdate(
-            { _id: feedbackId, studentId: student._id, facultyId: faculty._id },
+            { _id: feedbackId, studentId: student._id },
             { $set: { status } },
             { new: true, runValidators: true }
         ).populate("facultyId", "name");
