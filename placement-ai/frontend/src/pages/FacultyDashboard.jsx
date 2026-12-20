@@ -8,6 +8,10 @@ export default function FacultyDashboard() {
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
     const [error, setError] = useState("");
+    const [selectedStudent, setSelectedStudent] = useState(null);
+    const [detailLoading, setDetailLoading] = useState(false);
+    const [detailError, setDetailError] = useState("");
+
     const navigate = useNavigate();
 
     const loadDashboard = useCallback(async (refresh = false) => {
@@ -24,6 +28,20 @@ export default function FacultyDashboard() {
     }, []);
 
     useEffect(() => { loadDashboard(); }, [loadDashboard]);
+
+    const openStudentDetails = async (studentId) => {
+        setSelectedStudent(null);
+        setDetailError("");
+        setDetailLoading(true);
+        try {
+            const result = await apiRequest(`/placement/faculty/students/${studentId}/performance`);
+            setSelectedStudent(result);
+        } catch (err) {
+            setDetailError(err.message || "Unable to load student performance.");
+        } finally {
+            setDetailLoading(false);
+        }
+    };
 
     const logout = () => {
         localStorage.removeItem("token");
@@ -169,7 +187,7 @@ export default function FacultyDashboard() {
                     ) : (
                         <div className="faculty-table-wrap">
                             <table className="faculty-table">
-                                <thead><tr><th>STUDENT</th><th>GRADUATION</th><th>INTERVIEWS</th><th>COMPLETED</th><th>AVERAGE SCORE</th><th>ACCOUNT</th></tr></thead>
+                                <thead><tr><th>STUDENT</th><th>GRADUATION</th><th>INTERVIEWS</th><th>COMPLETED</th><th>AVERAGE SCORE</th><th>ACCOUNT</th><th>PERFORMANCE</th></tr></thead>
                                 <tbody>{students.map(student => {
                                     const studentInitials = (student.name || "S").split(/\s+/).filter(Boolean).slice(0,2).map(p => p[0]).join("").toUpperCase();
                                     const hasScore = student.completedInterviews > 0;
@@ -181,6 +199,7 @@ export default function FacultyDashboard() {
                                         <td>{student.completedInterviews}</td>
                                         <td>{hasScore ? <div className="faculty-score"><b>{score.toFixed(1)}</b><span><i style={{width: Math.max(0,Math.min(score,100)) + "%"}} /></span></div> : <small className="faculty-muted">Not scored yet</small>}</td>
                                         <td><span className={student.isActive ? "faculty-status active" : "faculty-status inactive"}>{student.isActive ? "Active" : "Inactive"}</span></td>
+                                        <td><button className="faculty-view-button" onClick={() => openStudentDetails(student._id)}>View details</button></td>
                                     </tr>;
                                 })}</tbody>
                             </table>
@@ -188,6 +207,47 @@ export default function FacultyDashboard() {
                     )}
                 </section>
 
+                {(detailLoading || detailError || selectedStudent) && (
+                    <div className="faculty-modal-backdrop" role="presentation" onClick={() => { if (!detailLoading) { setSelectedStudent(null); setDetailError(""); } }}>
+                        <section className="faculty-detail-modal" role="dialog" aria-modal="true" aria-label="Student performance details" onClick={event => event.stopPropagation()}>
+                            <div className="faculty-detail-head">
+                                <div><p className="faculty-section-kicker">STUDENT PERFORMANCE</p><h2>{selectedStudent?.student?.name || "Student details"}</h2>
+                                    {selectedStudent?.student && <p>{selectedStudent.student.email} · {selectedStudent.student.branch} · Graduation {selectedStudent.student.graduationYear || "—"}</p>}</div>
+                                <button className="faculty-detail-close" onClick={() => { setSelectedStudent(null); setDetailError(""); }} disabled={detailLoading}>×</button>
+                            </div>
+                            {detailLoading ? <p className="faculty-detail-message">Loading student performance…</p> : detailError ? <p className="faculty-detail-error">{detailError}</p> : selectedStudent && (
+                                <>
+                                    <div className="faculty-detail-summary">
+                                        <div><small>Total interviews</small><b>{selectedStudent.summary.totalInterviews}</b></div>
+                                        <div><small>Completed</small><b>{selectedStudent.summary.completedInterviews}</b></div>
+                                        <div><small>Average interview score</small><b>{Number(selectedStudent.summary.averageInterviewScore).toFixed(1)}/100</b></div>
+                                        <div><small>Questions evaluated</small><b>{selectedStudent.summary.questionsEvaluated}</b></div>
+                                    </div>
+                                    <h3 className="faculty-detail-subtitle">Interview history</h3>
+                                    {selectedStudent.interviews.length === 0 ? <p className="faculty-detail-message">This student has not started a mock interview yet.</p> :
+                                        selectedStudent.interviews.map(interview => (
+                                            <article className="faculty-interview-card" key={interview._id}>
+                                                <div className="faculty-interview-meta"><b>{interview.role}</b><span>{new Date(interview.createdAt).toLocaleDateString()}</span>
+                                                    <strong>{interview.completed ? Number(interview.averageScore || 0).toFixed(1) + "/100" : "In progress"}</strong></div>
+                                                <p className="faculty-interview-skills">Skills: {(interview.skills || []).join(", ") || "—"}</p>
+                                                {(interview.history || []).map((item, index) => (
+                                                    <div className="faculty-answer-review" key={index}>
+                                                        <b>Q{index + 1}. {item.question?.question || "Question"}</b>
+                                                        <p><strong>Student answer:</strong> {item.studentAnswer || "No answer recorded"}</p>
+                                                        {item.evaluation && <><p><strong>Score:</strong> {Number(item.evaluation.score || 0).toFixed(1)}/100 · <strong>Feedback:</strong> {item.evaluation.feedback || "—"}</p>
+                                                            <p><strong>Strengths:</strong> {(item.evaluation.strengths || []).join(", ") || "—"}</p>
+                                                            <p><strong>Missing concepts:</strong> {(item.evaluation.missingConcepts || []).join(", ") || "—"}</p>
+                                                            <p><strong>Suggested next topic:</strong> {item.evaluation.nextTopic || "—"}</p></>}
+                                                    </div>
+                                                ))}
+                                            </article>
+                                        ))
+                                    }
+                                </>
+                            )}
+                        </section>
+                    </div>
+                )}
                 <footer className="faculty-footer"><b>Placement<span>360</span> · Faculty workspace</b><span>Helping every student move closer to career readiness.</span></footer>
             </div>
         </main>
