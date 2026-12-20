@@ -41,15 +41,15 @@ export const normalizeDepartmentList = values => {
     return [...new Map(normalized.map(value => [value.toLowerCase(), value])).values()];
 };
 
-// Include legacy spellings in database queries so old records remain accessible
-// during and after the one-time data cleanup.
+// Query patterns preserve access to legacy values while the startup migration
+// converts stored student, faculty and placement-drive labels to canonical ENTC.
 const ENTC_MATCH_PATTERNS = [
-    /^\\s*ENTC\\s*$/i,
-    /^\\s*EXTC\\s*$/i,
-    /^E\s*&\s*TC$/i,
-    /^E\s+AND\s+TC(?:\s+ENGINEERING)?$/i,
-    /^ELECTRONICS\s*(?:&|AND)\s*TELECOMMUNICATIONS?(?:\s+ENGINEERING)?$/i,
-    /^ELECTRONICS\s*(?:&|AND)\s*TELECOM(?:MUNICATIONS?)?(?:\s+ENGINEERING)?$/i
+    new RegExp("^\\s*ENTC\\s*$", "i"),
+    new RegExp("^\\s*EXTC\\s*$", "i"),
+    new RegExp("^\\s*E\\s*&\\s*TC\\s*$", "i"),
+    new RegExp("^\\s*E\\s+AND\\s+TC(?:\\s+ENGINEERING)?\\s*$", "i"),
+    new RegExp("^\\s*ELECTRONICS\\s*(?:&|AND)\\s*TELECOMMUNICATIONS?(?:\\s+ENGINEERING)?\\s*$", "i"),
+    new RegExp("^\\s*ELECTRONICS\\s*(?:&|AND)\\s*TELECOM(?:MUNICATIONS?)?(?:\\s+ENGINEERING)?\\s*$", "i")
 ];
 
 export const getDepartmentMatchValues = department => {
