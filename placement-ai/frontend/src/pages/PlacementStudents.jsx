@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { apiRequest } from "../services/api";
 import StudentImport from "../components/StudentImport";
 import "./PlacementStudents.css";
-import { DEPARTMENTS } from "../constants/departments";
+import { DEPARTMENTS, getDepartmentDisplayName } from "../constants/departments";
 
 const PlacementStudents = () => {
     const [students, setStudents] = useState([]);
@@ -137,7 +137,7 @@ const PlacementStudents = () => {
                     >
                         <option value="">All Branches</option>
                         {DEPARTMENTS.map(department => (
-                            <option value={department} key={department}>{department}</option>
+                            <option value={department} key={department}>{getDepartmentDisplayName(department)}</option>
                         ))}
                     </select>
 
@@ -179,7 +179,7 @@ const PlacementStudents = () => {
                                     <tr key={student._id}>
                                         <td>{student.name}</td>
                                         <td>{student.email}</td>
-                                        <td>{student.branch || "N/A"}</td>
+                                        <td>{student.branch ? getDepartmentDisplayName(student.branch) : "N/A"}</td>
                                         <td>{student.graduationYear || "N/A"}</td>
 
                                         <td>
