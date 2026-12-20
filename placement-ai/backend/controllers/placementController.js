@@ -662,34 +662,32 @@ export const getFacultyDashboard = async (req, res) => {
             ? completed.reduce((sum, item) => sum + (item.averageScore || 0), 0) / completed.length
             : 0;
 
+        const studentRows = students.map(student => {
+            const studentInterviews = interviews.filter(item => String(item.studentId) === String(student._id));
+            const finished = studentInterviews.filter(item => item.completed && item.averageScore > 0);
+            const avg = finished.length ? finished.reduce((sum, item) => sum + item.averageScore, 0) / finished.length : 0;
+            return { ...student.toObject(), interviewCount: studentInterviews.length, completedInterviews: finished.length, averageScore: Math.round(avg * 10) / 10 };
+        });
+        const scoredStudents = studentRows.filter(student => student.completedInterviews > 0);
+        const readiness = {
+            ready: scoredStudents.filter(student => student.averageScore >= 75).length,
+            developing: scoredStudents.filter(student => student.averageScore >= 50 && student.averageScore < 75).length,
+            needsSupport: scoredStudents.filter(student => student.averageScore < 50).length,
+            notAssessed: students.length - scoredStudents.length
+        };
+        const branchAnalytics = branches.map(branch => {
+            const branchStudents = studentRows.filter(student => student.branch === branch);
+            const assessed = branchStudents.filter(student => student.completedInterviews > 0);
+            return { branch, students: branchStudents.length, assessed: assessed.length,
+                averageScore: assessed.length ? Math.round(assessed.reduce((sum, student) => sum + student.averageScore, 0) / assessed.length * 10) / 10 : 0 };
+        });
         return res.status(200).json({
             success: true,
-            faculty: {
-                name: facultyUser.name,
-                branch: branches[0] || "",
-                branches
-            },
-            stats: {
-                totalStudents: students.length,
-                activeStudents: students.filter(student => student.isActive).length,
-                interviews: interviews.length,
-                completedInterviews: completed.length,
-                averageScore: Math.round(averageScore * 10) / 10
-            },
-            students: students.map(student => {
-                const studentInterviews = interviews.filter(item => String(item.studentId) === String(student._id));
-                const finished = studentInterviews.filter(item => item.completed);
-                const avg = finished.length
-                    ? finished.reduce((sum, item) => sum + (item.averageScore || 0), 0) / finished.length
-                    : 0;
-
-                return {
-                    ...student.toObject(),
-                    interviewCount: studentInterviews.length,
-                    completedInterviews: finished.length,
-                    averageScore: Math.round(avg * 10) / 10
-                };
-            })
+            faculty: { name: facultyUser.name, branch: branches[0] || "", branches },
+            stats: { totalStudents: students.length, activeStudents: students.filter(student => student.isActive).length,
+                interviews: interviews.length, completedInterviews: completed.length, averageScore: Math.round(averageScore * 10) / 10 },
+            analytics: { readiness, branchAnalytics, assessedStudents: scoredStudents.length },
+            students: studentRows
         });
     } catch (error) {
         console.error("Faculty dashboard error:", error);
