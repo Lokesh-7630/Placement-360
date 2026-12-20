@@ -129,7 +129,7 @@ export default function PlacementDrives() {
                         <label>Application deadline *<input name="applicationDeadline" type="date" value={form.applicationDeadline} onChange={updateField} min={new Date().toISOString().slice(0, 10)} required /></label>
                         <label>Drive date<input name="driveDate" type="date" value={form.driveDate} onChange={updateField} /></label>
                         <label>Initial status<select name="status" value={form.status} onChange={updateField}><option value="draft">Draft</option><option value="open">Open</option></select></label>
-                        <label className="drive-wide">Eligible branches<input name="eligibleBranches" value={form.eligibleBranches} onChange={updateField} placeholder="CSE, IT, ENTC (comma separated)" /></label>
+                        <label className="drive-wide">Eligible branches<input name="eligibleBranches" value={form.eligibleBranches} onChange={updateField} placeholder="CSE, IT, ENTC (EXTC and E&TC are treated as ENTC)" /></label>
                         <label className="drive-wide">Eligible graduation years<input name="graduationYears" value={form.graduationYears} onChange={updateField} placeholder="2027, 2028 (comma separated)" /></label>
                         <label className="drive-wide">Required skills<input name="requiredSkills" value={form.requiredSkills} onChange={updateField} placeholder="JavaScript, React, SQL (comma separated)" /></label>
                         <label className="drive-wide">Job description<textarea name="jobDescription" rows="3" value={form.jobDescription} onChange={updateField} placeholder="Describe responsibilities and selection process..." /></label>
