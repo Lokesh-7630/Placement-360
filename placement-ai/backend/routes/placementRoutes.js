@@ -13,7 +13,10 @@ import {
     getFacultyDashboard,
     getFacultyStudentPerformance,
     createFacultyMentorFeedback,
-    updateFacultyMentorFeedbackStatus
+    updateFacultyMentorFeedbackStatus,
+    createPlacementDrive,
+    getPlacementDrives,
+    updatePlacementDrive
 } from "../controllers/placementController.js";
 import { protect, authorize } from "../middleware/authMiddleware.js";
 import upload from "../middleware/uploadMiddleware.js";
@@ -26,7 +29,7 @@ router.patch("/students/:id/status", protect, authorize("placementOfficer", "adm
 router.post("/import-students", protect, authorize("placementOfficer", "admin"), upload.single("file"), importStudents);
 router.get("/performance-analytics", protect, authorize("placementOfficer", "admin"), getStudentPerformanceAnalytics);
 router.get("/top-performing-students", protect, authorize("placementOfficer", "admin"), getTopPerformingStudents);
-router.get("/branch-performance", protect, authorize("placementOfficer", "admin"), getBranchPerformanceAnalytics);
+router.get("/branch-performance", protect, authorize("placementOfficer", "admin"), getBranchPerformanceAnalytics);\n\nrouter.post("/drives", protect, authorize("placementOfficer", "admin"), createPlacementDrive);\nrouter.get("/drives", protect, authorize("placementOfficer", "admin"), getPlacementDrives);\nrouter.patch("/drives/:id", protect, authorize("placementOfficer", "admin"), updatePlacementDrive);
 
 router.post("/faculty", protect, authorize("placementOfficer", "admin"), createFaculty);
 router.get("/faculty", protect, authorize("placementOfficer", "admin"), getFaculty);
