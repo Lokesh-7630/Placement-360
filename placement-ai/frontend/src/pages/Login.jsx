@@ -36,7 +36,7 @@ const handleSubmit = async (e) => {
         localStorage.setItem("token", data.token);
         localStorage.setItem("user", JSON.stringify(data.user));
 
-        navigate("/dashboard");
+        if (data.user.role === "faculty") {\n            navigate("/faculty-dashboard");\n        } else if (data.user.role === "placementOfficer" || data.user.role === "admin") {\n            navigate("/placement-dashboard");\n        } else {\n            navigate("/dashboard");\n        }
     } catch (err) {
         setError(err.message);
     } finally {
