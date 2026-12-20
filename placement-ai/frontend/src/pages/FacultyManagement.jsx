@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiRequest } from "../services/api";
-import { DEPARTMENTS } from "../constants/departments";
+import { DEPARTMENTS, normalizeDepartmentList, getDepartmentDisplayName } from "../constants/departments";
 import "./FacultyManagement.css";
 
 const EMPTY_FORM = { name: "", email: "", branches: [] };
@@ -21,7 +21,7 @@ export default function FacultyManagement() {
             const data = await apiRequest("/placement/faculty");
             setFaculty((data.faculty || []).map(person => ({
                 ...person,
-                branches: person.branches?.length ? person.branches : (person.branch ? [person.branch] : [])
+                branches: normalizeDepartmentList(person.branches?.length ? person.branches : (person.branch ? [person.branch] : []))
             })));
         } catch (err) {
             setError(err.message || "Could not load faculty list.");
@@ -163,7 +163,7 @@ export default function FacultyManagement() {
                         >
                             <option value="">Choose a department to add</option>
                             {DEPARTMENTS.filter(department => !form.branches.includes(department)).map(department => (
-                                <option value={department} key={department}>{department}</option>
+                                <option value={department} key={department}>{getDepartmentDisplayName(department)}</option>
                             ))}
                         </select>
                     </label>
@@ -177,7 +177,7 @@ export default function FacultyManagement() {
                             <div className="faculty-department-chips">
                                 {form.branches.map(department => (
                                     <span className="faculty-department-chip" key={department}>
-                                        {department}
+                                        {getDepartmentDisplayName(department)}
                                         <button type="button" onClick={() => removeDepartment(department)} aria-label={`Remove ${department}`}>×</button>
                                     </span>
                                 ))}
@@ -224,7 +224,7 @@ export default function FacultyManagement() {
                                         <td>
                                             <div className="faculty-directory-departments">
                                                 {(person.branches?.length ? person.branches : (person.branch ? [person.branch] : [])).map(department => (
-                                                    <span key={department}>{department}</span>
+                                                    <span key={department}>{getDepartmentDisplayName(department)}</span>
                                                 ))}
                                             </div>
                                         </td>
