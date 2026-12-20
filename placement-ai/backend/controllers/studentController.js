@@ -2,6 +2,7 @@
 import Student from "../models/Student.js";
 import mongoose from "mongoose";
 import Interview from "../models/Interview.js";
+import { normalizeDepartment } from "../utils/departmentUtils.js";
 import MentorFeedback from "../models/MentorFeedback.js";
 export const createStudent = async (req, res) => {
     try {
@@ -33,7 +34,7 @@ export const createStudent = async (req, res) => {
             name,
             email,
             skills: skills || [],
-            branch,
+            branch: normalizeDepartment(branch),
             graduationYear
         });
 
@@ -172,7 +173,7 @@ export const updateStudentProfile = async (req, res) => {
         }
 
         if (branch !== undefined) {
-            student.branch = branch.trim();
+            student.branch = normalizeDepartment(branch);
         }
 
         if (graduationYear !== undefined) {
