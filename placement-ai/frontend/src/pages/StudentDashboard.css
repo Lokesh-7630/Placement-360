@@ -624,3 +624,136 @@
         flex-direction: column;
     }
 }
+
+
+/* Faculty mentoring feedback */
+.mentor-feedback-section {
+    margin-top: 30px;
+    padding: 24px;
+    border: 1px solid #252e45;
+    border-radius: 14px;
+    background: #11192c;
+}
+.mentor-feedback-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+.mentor-feedback-heading p {
+    margin: 0 0 7px;
+    color: #a78bfa;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+.mentor-feedback-heading h3 {
+    margin: 0 0 7px;
+    font-size: 17px;
+}
+.mentor-feedback-heading span {
+    color: #8793a8;
+    font-size: 12px;
+}
+.mentor-feedback-heading > strong {
+    padding: 7px 11px;
+    border-radius: 20px;
+    background: #272143;
+    color: #c4b5fd;
+    font-size: 11px;
+    white-space: nowrap;
+}
+.mentor-feedback-empty {
+    padding: 22px;
+    border: 1px dashed #344056;
+    border-radius: 10px;
+    color: #cbd5e1;
+    text-align: center;
+    font-size: 13px;
+}
+.mentor-feedback-empty p {
+    margin: 7px 0 0;
+    color: #8793a8;
+    font-size: 12px;
+}
+.mentor-feedback-empty.error {
+    color: #fca5a5;
+}
+.mentor-feedback-list {
+    display: grid;
+    gap: 14px;
+}
+.mentor-feedback-card {
+    padding: 18px;
+    border: 1px solid #2b3650;
+    border-radius: 11px;
+    background: #0d1425;
+}
+.mentor-feedback-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+.mentor-feedback-card-top > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.mentor-feedback-card-top b {
+    color: #f8fafc;
+    font-size: 13px;
+}
+.mentor-feedback-card-top small {
+    color: #8793a8;
+    font-size: 11px;
+}
+.mentor-status {
+    padding: 6px 9px;
+    border-radius: 20px;
+    background: #33265c;
+    color: #c4b5fd;
+    font-size: 10px;
+    text-transform: capitalize;
+}
+.mentor-status.in_progress {
+    background: #1d3557;
+    color: #93c5fd;
+}
+.mentor-status.completed {
+    background: #173c37;
+    color: #6ee7b7;
+}
+.mentor-feedback-message {
+    margin: 16px 0;
+    color: #d7deeb;
+    font-size: 13px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+}
+.mentor-feedback-detail {
+    display: grid;
+    grid-template-columns: 135px 1fr;
+    gap: 12px;
+    padding: 9px 0;
+    border-top: 1px solid #273147;
+    font-size: 12px;
+    line-height: 1.6;
+}
+.mentor-feedback-detail b {
+    color: #b8a3f5;
+}
+.mentor-feedback-detail span {
+    color: #aeb9cb;
+}
+.mentor-feedback-followup {
+    margin-top: 12px;
+    color: #93c5fd;
+    font-size: 11px;
+}
+@media (max-width: 600px) {
+    .mentor-feedback-section { padding: 17px; }
+    .mentor-feedback-detail { grid-template-columns: 1fr; gap: 3px; }
+    .mentor-feedback-card-top { align-items: flex-start; }
+}
