@@ -107,7 +107,7 @@ const fetchDashboard = async () => {
             setMentorFeedback(mentoringData.feedback || []);
             setMentorFeedbackError("");
         } catch (feedbackErr) {
-            setMentorFeedbackError(feedbackErr.message || "Unable to load faculty feedback.");
+            setMentorFeedbackError("Mentoring feedback is temporarily unavailable. Please refresh the page.");
         }
 
     } catch (err) {
