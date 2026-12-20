@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { updateStudentProfile } from "../services/studentService";
 import { changePassword } from "../services/authService";
 import "./StudentProfile.css";
+import { DEPARTMENTS, normalizeDepartment, getDepartmentDisplayName } from "../constants/departments";
 
 function StudentProfile() {
     const navigate = useNavigate();
@@ -14,7 +15,7 @@ function StudentProfile() {
 
     const [formData, setFormData] = useState({
         name: student.name || "",
-        branch: student.branch || "",
+        branch: normalizeDepartment(student.branch || ""),
         graduationYear: student.graduationYear || "",
         skills: student.skills?.join(", ") || ""
     });
@@ -181,7 +182,7 @@ function StudentProfile() {
                         <div className="profile-details">
                             <div>
                                 <span>Branch</span>
-                                <strong>{student.branch || "Not available"}</strong>
+                                <strong>{student.branch ? getDepartmentDisplayName(student.branch) : "Not available"}</strong>
                             </div>
 
                             <div>
@@ -232,12 +233,18 @@ function StudentProfile() {
 
                         <label>
                             Branch
-                            <input
-                                type="text"
+                            <select
                                 name="branch"
-                                value={formData.branch}
+                                value={normalizeDepartment(formData.branch)}
                                 onChange={handleChange}
-                            />
+                            >
+                                <option value="">Select your department</option>
+                                {DEPARTMENTS.map(department => (
+                                    <option value={department} key={department}>
+                                        {getDepartmentDisplayName(department)}
+                                    </option>
+                                ))}
+                            </select>
                         </label>
 
                         <label>
