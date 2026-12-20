@@ -513,7 +513,7 @@ export const createFaculty = async (req, res) => {
         if (!name || !email || !branch) {
             return res.status(400).json({ success: false, message: "Name, email, and department are required." });
         }
-        if (!/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(email)) {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
             return res.status(400).json({ success: false, message: "Please enter a valid email address." });
         }
         const existing = await Student.findOne({ email });
