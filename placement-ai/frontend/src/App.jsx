@@ -18,6 +18,7 @@ import SetStudentPassword from "./pages/SetStudentPassword";
 import FacultyManagement from "./pages/FacultyManagement";
 import FacultyDashboard from "./pages/FacultyDashboard";
 import PlacementDrives from "./pages/PlacementDrives";
+import StudentPlacementDrives from "./pages/StudentPlacementDrives";
 
 function App() {
     return (
@@ -29,6 +30,9 @@ function App() {
             </Route>
             <Route element={<ProtectedRoute />}>
                 <Route path="/dashboard" element={<Dashboard />} />
+                <Route element={<ProtectedRoute allowedRoles={["student"]} />}>
+                    <Route path="/student-placement-drives" element={<StudentPlacementDrives />} />
+                </Route>
                 <Route element={<ProtectedRoute allowedRoles={["faculty"]} />}>
                     <Route path="/faculty-dashboard" element={<FacultyDashboard />} />
                 </Route>
