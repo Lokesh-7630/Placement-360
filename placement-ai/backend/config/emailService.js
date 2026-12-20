@@ -36,7 +36,7 @@ export const sendInvitationEmail = async ({
                         <div style="font-family:Arial,sans-serif;padding:20px">
                             <h2>Welcome to Placement-360!</h2>
                             <p>Hello ${name},</p>
-                            <p>Your student account is ready.</p>
+                            <p>Your Placement-360 account is ready.</p>
                             <p>Click below to create your password:</p>
                             <a href="${activationUrl}"
                                style="display:inline-block;padding:12px 20px;
