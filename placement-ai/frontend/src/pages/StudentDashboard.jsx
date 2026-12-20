@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./StudentDashboard.css";
 import { getInterviewHistory } from "../services/interviewService";
+import { getDepartmentDisplayName } from "../constants/departments";
 function StudentDashboard() {
     const navigate = useNavigate();
 
@@ -312,7 +313,7 @@ const menuItems = [
                                 <div className="roadmap-task">
                                     <div>
                                         <h4>Branch</h4>
-                                        <p>{student.branch || "Not available"}</p>
+                                        <p>{student.branch ? getDepartmentDisplayName(student.branch) : "Not available"}</p>
                                     </div>
                                 </div>
 
