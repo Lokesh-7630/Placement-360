@@ -44,8 +44,8 @@ export const normalizeDepartmentList = values => {
 // Include legacy spellings in database queries so old records remain accessible
 // during and after the one-time data cleanup.
 const ENTC_MATCH_PATTERNS = [
-    /^ENTC$/i,
-    /^EXTC$/i,
+    /^\\s*ENTC\\s*$/i,
+    /^\\s*EXTC\\s*$/i,
     /^E\s*&\s*TC$/i,
     /^E\s+AND\s+TC(?:\s+ENGINEERING)?$/i,
     /^ELECTRONICS\s*(?:&|AND)\s*TELECOMMUNICATIONS?(?:\s+ENGINEERING)?$/i,
