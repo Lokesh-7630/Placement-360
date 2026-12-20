@@ -79,6 +79,17 @@ function LearningRoadmap() {
 
             {roadmap && (
                 <>
+                    {(roadmap.isFallback || roadmap.analysisIsFallback) && (
+                        <div className="roadmap-fallback-notice">
+                            <strong>Backup learning plan</strong>
+                            <p>
+                                {roadmap.isFallback
+                                    ? "The AI service was temporarily unavailable, so this plan was built from your saved interview scores, weak areas, and target skills."
+                                    : "The AI analysis service was temporarily unavailable. Your roadmap was still personalized using your saved interview feedback and target skills."}
+                            </p>
+                        </div>
+                    )}
+
                     <section className="roadmap-summary">
                         <h2>Your Learning Plan</h2>
                         <p>{roadmap.summary}</p>
