@@ -695,6 +695,65 @@ export const getFacultyDashboard = async (req, res) => {
     }
 };
 
+
+export async function getFacultyStudentPerformance(req, res) {
+    try {
+        const { studentId } = req.params;
+        if (!mongoose.Types.ObjectId.isValid(studentId)) {
+            return res.status(400).json({ success: false, message: "Invalid student ID." });
+        }
+
+        const faculty = await Student.findById(req.user.id).select("branch branches role");
+        if (!faculty || faculty.role !== "faculty") {
+            return res.status(403).json({ success: false, message: "Faculty access required." });
+        }
+
+        const assignedBranches = normalizeFacultyBranches(faculty.branches, faculty.branch);
+        const student = await Student.findOne({
+            _id: studentId,
+            role: "student",
+            branch: { $in: assignedBranches }
+        }).select("name email branch graduationYear skills isActive");
+
+        if (!student) {
+            return res.status(404).json({ success: false, message: "Student not found in your assigned departments." });
+        }
+
+        const interviews = await Interview.find({ studentId: student._id })
+            .select("role skills averageScore completed totalQuestions history createdAt updatedAt")
+            .sort({ createdAt: -1 })
+            .lean();
+
+        const completed = interviews.filter(interview => interview.completed);
+        const scoredAnswers = completed.flatMap(interview =>
+            (interview.history || [])
+                .map(item => item.evaluation?.score)
+                .filter(score => typeof score === "number")
+        );
+        const averageAnswerScore = scoredAnswers.length
+            ? Math.round(scoredAnswers.reduce((sum, score) => sum + score, 0) / scoredAnswers.length * 10) / 10
+            : 0;
+
+        return res.status(200).json({
+            success: true,
+            student,
+            summary: {
+                totalInterviews: interviews.length,
+                completedInterviews: completed.length,
+                averageInterviewScore: completed.length
+                    ? Math.round(completed.reduce((sum, interview) => sum + (interview.averageScore || 0), 0) / completed.length * 10) / 10
+                    : 0,
+                averageAnswerScore,
+                questionsEvaluated: scoredAnswers.length
+            },
+            interviews
+        });
+    } catch (error) {
+        console.error("Faculty student performance error:", error);
+        return res.status(500).json({ success: false, message: "Failed to load student performance." });
+    }
+}
+
 export async function getStudentPerformanceAnalytics(req, res) {
     try {
         const totalInterviews = await Interview.countDocuments();
