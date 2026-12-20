@@ -9,6 +9,7 @@ import {
     getBranchPerformanceAnalytics,
     createFaculty,
     getFaculty,
+    updateFaculty,
     getFacultyDashboard
 } from "../controllers/placementController.js";
 import { protect, authorize } from "../middleware/authMiddleware.js";
@@ -26,6 +27,7 @@ router.get("/branch-performance", protect, authorize("placementOfficer", "admin"
 
 router.post("/faculty", protect, authorize("placementOfficer", "admin"), createFaculty);
 router.get("/faculty", protect, authorize("placementOfficer", "admin"), getFaculty);
+router.patch("/faculty/:id", protect, authorize("placementOfficer", "admin"), updateFaculty);
 router.get("/faculty/dashboard", protect, authorize("faculty"), getFacultyDashboard);
 
 export default router;
