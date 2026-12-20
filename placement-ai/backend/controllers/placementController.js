@@ -1,8 +1,15 @@
+import mongoose from "mongoose";
 import Interview from "../models/Interview.js";
 import ExcelJS from "exceljs";
 import Student from "../models/Student.js";
 import { randomBytes, createHash } from "crypto";
 import { sendInvitationEmail } from "../config/emailService.js";
+
+const normalizeFacultyBranches = (branches, fallbackBranch = "") => {
+    const submitted = Array.isArray(branches) ? branches : [fallbackBranch];
+    return [...new Set(submitted.map(value => String(value || "").trim()).filter(Boolean))];
+};
+
 // Bulk import students from Excel
 
 export const importStudents = async (req, res) => {
@@ -504,18 +511,23 @@ export const updateStudentStatus = async (req, res) => {
 
 
 // Create faculty account and send secure password setup invitation
+// Create a faculty account and send a secure password setup invitation.
 export const createFaculty = async (req, res) => {
     try {
         const name = String(req.body.name || "").trim();
         const email = String(req.body.email || "").trim().toLowerCase();
-        const branch = String(req.body.branch || "").trim();
+        const branches = normalizeFacultyBranches(req.body.branches, req.body.branch);
 
-        if (!name || !email || !branch) {
-            return res.status(400).json({ success: false, message: "Name, email, and department are required." });
+        if (!name || !email || branches.length === 0) {
+            return res.status(400).json({
+                success: false,
+                message: "Name, email, and at least one department are required."
+            });
         }
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
             return res.status(400).json({ success: false, message: "Please enter a valid email address." });
         }
+
         const existing = await Student.findOne({ email });
         if (existing) {
             return res.status(409).json({ success: false, message: "This email already belongs to an account." });
@@ -529,7 +541,12 @@ export const createFaculty = async (req, res) => {
         const activationToken = randomBytes(32).toString("hex");
         const tokenHash = createHash("sha256").update(activationToken).digest("hex");
         const faculty = await Student.create({
-            name, email, branch, role: "faculty", isActive: true,
+            name,
+            email,
+            branch: branches[0],
+            branches,
+            role: "faculty",
+            isActive: true,
             activationTokenHash: tokenHash,
             activationTokenExpires: new Date(Date.now() + 24 * 60 * 60 * 1000)
         });
@@ -545,7 +562,15 @@ export const createFaculty = async (req, res) => {
         return res.status(201).json({
             success: true,
             message: "Faculty account created and invitation email sent.",
-            faculty: { id: faculty._id, name: faculty.name, email: faculty.email, branch: faculty.branch, role: faculty.role, isActive: faculty.isActive }
+            faculty: {
+                id: faculty._id,
+                name: faculty.name,
+                email: faculty.email,
+                branch: faculty.branch,
+                branches: faculty.branches,
+                role: faculty.role,
+                isActive: faculty.isActive
+            }
         });
     } catch (error) {
         console.error("Create faculty error:", error);
@@ -553,11 +578,19 @@ export const createFaculty = async (req, res) => {
     }
 };
 
+// List faculty and normalize older single-branch records for the UI.
 export const getFaculty = async (req, res) => {
     try {
-        const faculty = await Student.find({ role: "faculty" })
-            .select("name email branch role isActive createdAt")
+        const records = await Student.find({ role: "faculty" })
+            .select("name email branch branches role isActive createdAt")
             .sort({ name: 1 });
+
+        const faculty = records.map(person => {
+            const item = person.toObject();
+            item.branches = normalizeFacultyBranches(item.branches, item.branch);
+            return item;
+        });
+
         return res.status(200).json({ success: true, faculty });
     } catch (error) {
         console.error("Fetch faculty error:", error);
@@ -565,29 +598,97 @@ export const getFaculty = async (req, res) => {
     }
 };
 
+// Edit faculty profile and department assignments without changing login credentials.
+export const updateFaculty = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const name = String(req.body.name || "").trim();
+        const branches = normalizeFacultyBranches(req.body.branches, req.body.branch);
 
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({ success: false, message: "Invalid faculty account." });
+        }
+        if (!name || branches.length === 0) {
+            return res.status(400).json({ success: false, message: "Name and at least one department are required." });
+        }
+
+        const faculty = await Student.findOneAndUpdate(
+            { _id: id, role: "faculty" },
+            { $set: { name, branch: branches[0], branches } },
+            { new: true, runValidators: true }
+        ).select("name email branch branches role isActive createdAt");
+
+        if (!faculty) {
+            return res.status(404).json({ success: false, message: "Faculty account not found." });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Faculty details and department assignments updated.",
+            faculty: {
+                ...faculty.toObject(),
+                branches: normalizeFacultyBranches(faculty.branches, faculty.branch)
+            }
+        });
+    } catch (error) {
+        console.error("Update faculty error:", error);
+        return res.status(500).json({ success: false, message: "Failed to update faculty details." });
+    }
+};
+
+// Faculty dashboard includes students from every department assigned to the faculty member.
 export const getFacultyDashboard = async (req, res) => {
     try {
-        const facultyUser = await Student.findById(req.user.id).select("name branch role");
+        const facultyUser = await Student.findById(req.user.id).select("name branch branches role");
         if (!facultyUser || facultyUser.role !== "faculty") {
             return res.status(403).json({ success: false, message: "Faculty access required." });
         }
-        const branch = facultyUser.branch;
-        const studentFilter = { role: "student", branch };
-        const students = await Student.find(studentFilter).select("name email branch graduationYear isActive").sort({ name: 1 });
+
+        const branches = normalizeFacultyBranches(facultyUser.branches, facultyUser.branch);
+        const studentFilter = { role: "student", branch: { $in: branches } };
+        const students = await Student.find(studentFilter)
+            .select("name email branch graduationYear isActive")
+            .sort({ branch: 1, name: 1 });
+
         const studentIds = students.map(student => student._id);
-        const interviews = await Interview.find({ studentId: { $in: studentIds } }).select("studentId completed averageScore createdAt").sort({ createdAt: -1 });
+        const interviews = studentIds.length
+            ? await Interview.find({ studentId: { $in: studentIds } })
+                .select("studentId completed averageScore createdAt")
+                .sort({ createdAt: -1 })
+            : [];
+
         const completed = interviews.filter(item => item.completed);
-        const averageScore = completed.length ? completed.reduce((sum, item) => sum + (item.averageScore || 0), 0) / completed.length : 0;
+        const averageScore = completed.length
+            ? completed.reduce((sum, item) => sum + (item.averageScore || 0), 0) / completed.length
+            : 0;
+
         return res.status(200).json({
             success: true,
-            faculty: { name: facultyUser.name, branch },
-            stats: { totalStudents: students.length, activeStudents: students.filter(s => s.isActive).length, interviews: interviews.length, completedInterviews: completed.length, averageScore: Math.round(averageScore * 10) / 10 },
+            faculty: {
+                name: facultyUser.name,
+                branch: branches[0] || "",
+                branches
+            },
+            stats: {
+                totalStudents: students.length,
+                activeStudents: students.filter(student => student.isActive).length,
+                interviews: interviews.length,
+                completedInterviews: completed.length,
+                averageScore: Math.round(averageScore * 10) / 10
+            },
             students: students.map(student => {
                 const studentInterviews = interviews.filter(item => String(item.studentId) === String(student._id));
                 const finished = studentInterviews.filter(item => item.completed);
-                const avg = finished.length ? finished.reduce((sum, item) => sum + (item.averageScore || 0), 0) / finished.length : 0;
-                return { ...student.toObject(), interviewCount: studentInterviews.length, completedInterviews: finished.length, averageScore: Math.round(avg * 10) / 10 };
+                const avg = finished.length
+                    ? finished.reduce((sum, item) => sum + (item.averageScore || 0), 0) / finished.length
+                    : 0;
+
+                return {
+                    ...student.toObject(),
+                    interviewCount: studentInterviews.length,
+                    completedInterviews: finished.length,
+                    averageScore: Math.round(avg * 10) / 10
+                };
             })
         });
     } catch (error) {
