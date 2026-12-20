@@ -46,7 +46,7 @@ function StudentProfile() {
     const handleEdit = () => {
         setFormData({
             name: student.name || "",
-            branch: student.branch || "",
+            branch: normalizeDepartment(student.branch || ""),
             graduationYear: student.graduationYear || "",
             skills: student.skills?.join(", ") || ""
         });
