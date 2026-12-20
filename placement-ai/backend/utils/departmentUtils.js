@@ -48,6 +48,8 @@ const ENTC_MATCH_PATTERNS = [
     new RegExp("^\\s*EXTC\\s*$", "i"),
     new RegExp("^\\s*ETC\\s*$", "i"),
     new RegExp("^\\s*EANDTC(?:ENGINEERING)?\\s*$", "i"),
+    new RegExp("^\\s*E\\s*AND\\s*TC(?:\\s+ENGINEERING)?\\s*$", "i"),
+    new RegExp("^\\s*EANDTC(?:ENGINEERING)?\\s*$", "i"),
     new RegExp("^\\s*E\\s*&\\s*TC\\s*$", "i"),
     new RegExp("^\\s*E\\s+AND\\s+TC(?:\\s+ENGINEERING)?\\s*$", "i"),
     new RegExp("^\\s*ELECTRONICS\\s*(?:&|AND)\\s*TELECOMMUNICATIONS?(?:\\s+ENGINEERING)?\\s*$", "i"),
