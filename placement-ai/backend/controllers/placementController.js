@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import Interview from "../models/Interview.js";
+import MentorFeedback from "../models/MentorFeedback.js";
 import ExcelJS from "exceljs";
 import Student from "../models/Student.js";
 import { randomBytes, createHash } from "crypto";
@@ -724,6 +725,11 @@ export async function getFacultyStudentPerformance(req, res) {
             .sort({ createdAt: -1 })
             .lean();
 
+        const mentorFeedback = await MentorFeedback.find({ studentId: student._id })
+            .populate("facultyId", "name")
+            .sort({ createdAt: -1 })
+            .lean();
+
         const completed = interviews.filter(interview => interview.completed);
         const scoredAnswers = completed.flatMap(interview =>
             (interview.history || [])
@@ -746,11 +752,98 @@ export async function getFacultyStudentPerformance(req, res) {
                 averageAnswerScore,
                 questionsEvaluated: scoredAnswers.length
             },
-            interviews
+            interviews,
+            mentorFeedback
         });
     } catch (error) {
         console.error("Faculty student performance error:", error);
         return res.status(500).json({ success: false, message: "Failed to load student performance." });
+    }
+}
+
+
+export async function createFacultyMentorFeedback(req, res) {
+    try {
+        const { studentId } = req.params;
+        const { feedback, strengths = [], improvementAreas = [], actionItems = [], followUpDate = null } = req.body;
+
+        if (!mongoose.Types.ObjectId.isValid(studentId)) {
+            return res.status(400).json({ success: false, message: "Invalid student ID." });
+        }
+        if (typeof feedback !== "string" || !feedback.trim()) {
+            return res.status(400).json({ success: false, message: "Please enter mentoring feedback." });
+        }
+        const faculty = await Student.findById(req.user.id).select("branch branches role");
+        if (!faculty || faculty.role !== "faculty") {
+            return res.status(403).json({ success: false, message: "Faculty access required." });
+        }
+        const assignedBranches = normalizeFacultyBranches(faculty.branches, faculty.branch);
+        const student = await Student.findOne({
+            _id: studentId, role: "student", branch: { $in: assignedBranches }
+        }).select("_id");
+        if (!student) {
+            return res.status(404).json({ success: false, message: "Student not found in your assigned departments." });
+        }
+        const cleanList = value => Array.isArray(value)
+            ? value.map(item => String(item).trim()).filter(Boolean).slice(0, 20)
+            : [];
+        let parsedFollowUp = null;
+        if (followUpDate) {
+            parsedFollowUp = new Date(followUpDate);
+            if (Number.isNaN(parsedFollowUp.getTime())) {
+                return res.status(400).json({ success: false, message: "Invalid follow-up date." });
+            }
+        }
+        const note = await MentorFeedback.create({
+            studentId: student._id,
+            facultyId: faculty._id,
+            feedback: feedback.trim(),
+            strengths: cleanList(strengths),
+            improvementAreas: cleanList(improvementAreas),
+            actionItems: cleanList(actionItems),
+            followUpDate: parsedFollowUp
+        });
+        await note.populate("facultyId", "name");
+        return res.status(201).json({ success: true, message: "Mentoring feedback saved.", note });
+    } catch (error) {
+        console.error("Create faculty mentoring feedback error:", error);
+        return res.status(500).json({ success: false, message: "Failed to save mentoring feedback." });
+    }
+}
+
+export async function updateFacultyMentorFeedbackStatus(req, res) {
+    try {
+        const { studentId, feedbackId } = req.params;
+        const { status } = req.body;
+        if (!mongoose.Types.ObjectId.isValid(studentId) || !mongoose.Types.ObjectId.isValid(feedbackId)) {
+            return res.status(400).json({ success: false, message: "Invalid student or feedback ID." });
+        }
+        if (!["pending", "in_progress", "completed"].includes(status)) {
+            return res.status(400).json({ success: false, message: "Invalid mentoring status." });
+        }
+        const faculty = await Student.findById(req.user.id).select("branch branches role");
+        if (!faculty || faculty.role !== "faculty") {
+            return res.status(403).json({ success: false, message: "Faculty access required." });
+        }
+        const assignedBranches = normalizeFacultyBranches(faculty.branches, faculty.branch);
+        const student = await Student.findOne({
+            _id: studentId, role: "student", branch: { $in: assignedBranches }
+        }).select("_id");
+        if (!student) {
+            return res.status(404).json({ success: false, message: "Student not found in your assigned departments." });
+        }
+        const note = await MentorFeedback.findOneAndUpdate(
+            { _id: feedbackId, studentId: student._id, facultyId: faculty._id },
+            { $set: { status } },
+            { new: true, runValidators: true }
+        ).populate("facultyId", "name");
+        if (!note) {
+            return res.status(404).json({ success: false, message: "Mentoring note not found or you do not have permission to update it." });
+        }
+        return res.status(200).json({ success: true, note });
+    } catch (error) {
+        console.error("Update faculty mentoring status error:", error);
+        return res.status(500).json({ success: false, message: "Failed to update mentoring status." });
     }
 }
 
