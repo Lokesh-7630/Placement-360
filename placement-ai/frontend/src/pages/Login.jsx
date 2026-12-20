@@ -2,6 +2,7 @@ import { apiRequest } from "../services/api";
 import { useState } from "react";
 import "./Login.css";
 import { useNavigate } from "react-router-dom";
+
 function Login() {
     const navigate = useNavigate();
     const [role, setRole] = useState("student");
@@ -11,70 +12,57 @@ function Login() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
 
-    
-const handleSubmit = async (e) => {
-    e.preventDefault();
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        setError("");
+        setLoading(true);
 
-    setError("");
-    setLoading(true);
+        try {
+            const data = await apiRequest("/auth/login", {
+                method: "POST",
+                body: JSON.stringify({ email, password })
+            });
 
-    try {
-        const data = await apiRequest("/auth/login", {
-            method: "POST",
-            body: JSON.stringify({
-                email,
-                password
-            })
-        });
+            if (data.user.role !== role) {
+                throw new Error("Your account does not belong to the selected role.");
+            }
 
-        if (data.user.role !== role) {
-            throw new Error(
-                "Your account does not belong to the selected role."
-            );
+            localStorage.setItem("token", data.token);
+            localStorage.setItem("user", JSON.stringify(data.user));
+
+            if (data.user.role === "faculty") {
+                navigate("/faculty-dashboard", { replace: true });
+            } else if (data.user.role === "placementOfficer" || data.user.role === "admin") {
+                navigate("/placement-dashboard", { replace: true });
+            } else {
+                navigate("/dashboard", { replace: true });
+            }
+        } catch (err) {
+            setError(err.message || "Login failed. Please try again.");
+        } finally {
+            setLoading(false);
         }
-
-        localStorage.setItem("token", data.token);
-        localStorage.setItem("user", JSON.stringify(data.user));
-
-        if (data.user.role === "faculty") {\n            navigate("/faculty-dashboard");\n        } else if (data.user.role === "placementOfficer" || data.user.role === "admin") {\n            navigate("/placement-dashboard");\n        } else {\n            navigate("/dashboard");\n        }
-    } catch (err) {
-        setError(err.message);
-    } finally {
-        setLoading(false);
-    }
-};
-
+    };
 
     return (
         <div className="login-page">
-
             <div className="login-card">
-
                 <h1 className="login-logo">
                     Placement <span>360</span>
                 </h1>
-
                 <p className="login-subtitle">
                     Welcome back! Login to continue.
                 </p>
 
                 <form className="login-form" onSubmit={handleSubmit}>
-
                     <label>Login As</label>
-
-                    <select
-                        value={role}
-                        onChange={(e) => setRole(e.target.value)}
-                    >
+                    <select value={role} onChange={(e) => setRole(e.target.value)}>
                         <option value="student">Student</option>
                         <option value="faculty">Faculty</option>
-                        <option value="placementOfficer">
-                            Placement Officer
-                        </option>
+                        <option value="placementOfficer">Placement Officer</option>
                     </select>
 
                     <label>Email Address</label>
-
                     <input
                         type="email"
                         placeholder="Enter your email"
@@ -84,7 +72,6 @@ const handleSubmit = async (e) => {
                     />
 
                     <label>Password</label>
-
                     <input
                         type={showPassword ? "text" : "password"}
                         placeholder="Enter your password"
@@ -97,33 +84,22 @@ const handleSubmit = async (e) => {
                         <input
                             type="checkbox"
                             checked={showPassword}
-                            onChange={() =>
-                                setShowPassword(!showPassword)
-                            }
+                            onChange={() => setShowPassword(!showPassword)}
                         />
                         <span>Show password</span>
                     </div>
 
-                    {error && (
-                        <p className="login-error">{error}</p>
-                    )}
+                    {error && <p className="login-error">{error}</p>}
 
-                    <button
-                        type="submit"
-                        className="login-button"
-                        disabled={loading}
-                    >
+                    <button type="submit" className="login-button" disabled={loading}>
                         {loading ? "Logging in..." : "Login to Dashboard"}
                     </button>
-
                 </form>
 
                 <p className="login-footer">
                     Secure login for Placement 360
                 </p>
-
             </div>
-
         </div>
     );
 }
