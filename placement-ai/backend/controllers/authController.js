@@ -263,7 +263,7 @@ export const setStudentPassword = async (req, res) => {
             });
         }
 
-        // Set student password
+        // Set invited account password (student or faculty)
         student.password = await bcrypt.hash(password, 10);
 
         // Make invitation token unusable
