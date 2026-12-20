@@ -1,10 +1,9 @@
-
 import { Navigate } from "react-router-dom";
 import StudentDashboard from "./StudentDashboard";
 import PlacementOfficerDashboard from "./PlacementOfficerDashboard";
 
 function Dashboard() {
-    const user = JSON.parse(localStorage.getItem("user"));
+    const user = JSON.parse(localStorage.getItem("user") || "null");
 
     if (!user) {
         return <Navigate to="/login" replace />;
@@ -14,10 +13,11 @@ function Dashboard() {
         return <StudentDashboard />;
     }
 
-    if (
-        user.role === "placementOfficer" ||
-        user.role === "admin"
-    ) {
+    if (user.role === "faculty") {
+        return <Navigate to="/faculty-dashboard" replace />;
+    }
+
+    if (user.role === "placementOfficer" || user.role === "admin") {
         return <PlacementOfficerDashboard />;
     }
 
