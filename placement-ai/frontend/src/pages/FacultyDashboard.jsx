@@ -1,17 +1,29 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { apiRequest } from "../services/api";
+import "./FacultyDashboard.css";
 
 export default function FacultyDashboard() {
     const [data, setData] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [refreshing, setRefreshing] = useState(false);
     const [error, setError] = useState("");
     const navigate = useNavigate();
 
-    useEffect(() => {
-        apiRequest("/placement/faculty/dashboard")
-            .then(setData)
-            .catch(err => setError(err.message || "Could not load faculty dashboard."));
+    const loadDashboard = useCallback(async (refresh = false) => {
+        refresh ? setRefreshing(true) : setLoading(true);
+        setError("");
+        try {
+            setData(await apiRequest("/placement/faculty/dashboard"));
+        } catch (err) {
+            setError(err.message || "Unable to load department data.");
+        } finally {
+            setLoading(false);
+            setRefreshing(false);
+        }
     }, []);
+
+    useEffect(() => { loadDashboard(); }, [loadDashboard]);
 
     const logout = () => {
         localStorage.removeItem("token");
@@ -19,27 +31,143 @@ export default function FacultyDashboard() {
         navigate("/login", { replace: true });
     };
 
-    if (error) return <main style={styles.page}><h2>Faculty dashboard</h2><p>{error}</p><button onClick={() => window.location.reload()}>Retry</button></main>;
-    if (!data) return <main style={styles.page}><p>Loading your department dashboard...</p></main>;
+    const stats = data?.stats || {};
+    const students = Array.isArray(data?.students) ? data.students : [];
+    const facultyName = data?.faculty?.name || "Faculty member";
+    const branch = data?.faculty?.branch || "Department not assigned";
+    const firstName = facultyName.split(/\s+/).filter(Boolean)[0] || "there";
+    const initials = facultyName.split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0]).join("").toUpperCase() || "F";
+    const completion = stats.interviews ? Math.round((stats.completedInterviews / stats.interviews) * 100) : 0;
+    const cards = [
+        { label: "Department students", value: stats.totalStudents ?? 0, note: "Assigned to your department", icon: "▦", tone: "blue" },
+        { label: "Active accounts", value: stats.activeStudents ?? 0, note: "Ready to use the portal", icon: "✓", tone: "green" },
+        { label: "Interviews taken", value: stats.interviews ?? 0, note: "Mock interviews attempted", icon: "◎", tone: "violet" },
+        { label: "Completed interviews", value: stats.completedInterviews ?? 0, note: completion + "% completion rate", icon: "◷", tone: "amber" },
+        { label: "Average score", value: Number(stats.averageScore || 0).toFixed(1), suffix: "/100", note: "Across completed interviews", icon: "★", tone: "cyan" }
+    ];
 
-    const stats = data.stats;
-    return <main style={styles.page}>
-        <header style={styles.header}><div><span style={styles.kicker}>PLACEMENT-360 · FACULTY PORTAL</span><h1>Welcome, {data.faculty.name}</h1><p>Department: {data.faculty.branch} · Student interview readiness and performance overview</p></div><button style={styles.logout} onClick={logout}>Log out</button></header>
-        <section style={styles.cards}>{[["Department students",stats.totalStudents],["Active accounts",stats.activeStudents],["Interviews taken",stats.interviews],["Completed interviews",stats.completedInterviews],["Average interview score",stats.averageScore+" / 100"]].map(([label,value])=><article style={styles.card} key={label}><p>{label}</p><strong>{value}</strong></article>)}</section>
-        <section style={styles.panel}><h2>Student performance</h2><p style={{color:"#718099"}}>Students in your assigned department, with mock interview progress.</p>
-        {data.students.length===0?<p>No students found for this department yet.</p>:<div style={{overflowX:"auto"}}><table style={styles.table}><thead><tr><th>Student</th><th>Email</th><th>Graduation</th><th>Interviews</th><th>Completed</th><th>Average score</th></tr></thead><tbody>{data.students.map(student=><tr key={student._id}><td>{student.name}</td><td>{student.email}</td><td>{student.graduationYear||"—"}</td><td>{student.interviewCount}</td><td>{student.completedInterviews}</td><td>{student.averageScore?student.averageScore+" / 100":"Not scored yet"}</td></tr>)}</tbody></table></div>}</section>
-        <p style={{marginTop:24}}><Link to="/">← Back to home</Link></p>
-    </main>;
+    if (loading) return (
+        <main className="faculty-shell">
+            <header className="faculty-topbar"><div className="faculty-brand"><span className="faculty-brand-mark">P</span><b>Placement<span>360</span></b></div></header>
+            <section className="faculty-loading">
+                <div className="faculty-skeleton title-skeleton" />
+                <div className="faculty-skeleton subtitle-skeleton" />
+                <div className="faculty-loading-grid">{[1,2,3,4,5].map(n => <div className="faculty-skeleton loading-card" key={n} />)}</div>
+                <div className="faculty-skeleton loading-panel" />
+                <p>Loading your department overview…</p>
+            </section>
+        </main>
+    );
+
+    if (error && !data) return (
+        <main className="faculty-shell">
+            <section className="faculty-error">
+                <div className="faculty-error-mark">!</div>
+                <p className="faculty-kicker">FACULTY PORTAL</p>
+                <h1>We couldn't load your dashboard</h1>
+                <p>{error}</p>
+                <button className="faculty-primary" onClick={() => loadDashboard()}>Try again</button>
+                <button className="faculty-secondary" onClick={logout}>Log out</button>
+            </section>
+        </main>
+    );
+
+    return (
+        <main className="faculty-shell">
+            <header className="faculty-topbar">
+                <Link to="/" className="faculty-brand" aria-label="Placement 360 home">
+                    <span className="faculty-brand-mark">P</span>
+                    <b>Placement<span>360</span></b>
+                    <i />
+                    <small>FACULTY PORTAL</small>
+                </Link>
+                <div className="faculty-top-actions">
+                    <div className="faculty-user"><span className="faculty-avatar">{initials}</span><b>{facultyName}</b></div>
+                    <button className="faculty-logout" onClick={logout}>↗ &nbsp;Log out</button>
+                </div>
+            </header>
+
+            <div className="faculty-content">
+                <section className="faculty-hero">
+                    <div className="faculty-hero-copy">
+                        <p className="faculty-kicker"><span /> YOUR DEPARTMENT WORKSPACE</p>
+                        <h1>Welcome back, <em>{firstName}.</em></h1>
+                        <p>Follow student participation, review mock interview progress, and help your department move forward.</p>
+                        <div className="faculty-tags">
+                            <span>⌂ &nbsp;{branch}</span>
+                            <span><i /> Department overview</span>
+                        </div>
+                    </div>
+                    <div className="faculty-hero-side">
+                        <div className="faculty-orbit orbit-a" /><div className="faculty-orbit orbit-b" />
+                        <small>YOUR DEPARTMENT</small>
+                        <strong>{branch}</strong>
+                        <p>{stats.totalStudents ?? 0} students currently assigned</p>
+                        <div className="faculty-side-foot"><i /> Placement readiness workspace</div>
+                    </div>
+                </section>
+
+                <section className="faculty-section">
+                    <div className="faculty-section-head">
+                        <div><p className="faculty-section-kicker">AT A GLANCE</p><h2>Department overview</h2></div>
+                        <button className="faculty-refresh" onClick={() => loadDashboard(true)} disabled={refreshing}>
+                            <span className={refreshing ? "refresh-symbol spinning" : "refresh-symbol"}>↻</span>
+                            {refreshing ? "Refreshing…" : "Refresh data"}
+                        </button>
+                    </div>
+                    {error && <div className="faculty-inline-error">{error}</div>}
+                    <div className="faculty-stats">
+                        {cards.map(card => (
+                            <article className="faculty-stat" key={card.label}>
+                                <div className={"faculty-stat-icon " + card.tone}>{card.icon}</div>
+                                <p>{card.label}</p>
+                                <div className="faculty-stat-number"><strong>{card.value}</strong>{card.suffix && <span>{card.suffix}</span>}</div>
+                                <small>{card.note}</small>
+                            </article>
+                        ))}
+                    </div>
+                </section>
+
+                <section className="faculty-section faculty-performance">
+                    <div className="faculty-section-head performance-head">
+                        <div><p className="faculty-section-kicker">STUDENT PROGRESS</p><h2>Student performance</h2>
+                            <p className="faculty-description">Mock interview activity and readiness indicators for students in {branch}.</p>
+                        </div>
+                        <span className="faculty-count">{students.length} {students.length === 1 ? "student" : "students"}</span>
+                    </div>
+                    {students.length === 0 ? (
+                        <div className="faculty-empty">
+                            <div className="faculty-empty-art">
+                                <span className="person person-a" /><span className="person person-b" /><span className="person person-c" /><b>+</b>
+                            </div>
+                            <h3>No students in {branch} yet</h3>
+                            <p>Students will appear here automatically when the Placement Officer adds them with the <strong>{branch}</strong> branch assigned.</p>
+                            <div className="faculty-empty-hint"><b>i</b> This dashboard only shows students from your assigned department.</div>
+                        </div>
+                    ) : (
+                        <div className="faculty-table-wrap">
+                            <table className="faculty-table">
+                                <thead><tr><th>STUDENT</th><th>GRADUATION</th><th>INTERVIEWS</th><th>COMPLETED</th><th>AVERAGE SCORE</th><th>ACCOUNT</th></tr></thead>
+                                <tbody>{students.map(student => {
+                                    const studentInitials = (student.name || "S").split(/\s+/).filter(Boolean).slice(0,2).map(p => p[0]).join("").toUpperCase();
+                                    const hasScore = student.completedInterviews > 0;
+                                    const score = Number(student.averageScore || 0);
+                                    return <tr key={student._id}>
+                                        <td><div className="faculty-student"><span>{studentInitials}</span><div><b>{student.name}</b><small>{student.email}</small></div></div></td>
+                                        <td>{student.graduationYear || "—"}</td>
+                                        <td><b className="faculty-number">{student.interviewCount}</b></td>
+                                        <td>{student.completedInterviews}</td>
+                                        <td>{hasScore ? <div className="faculty-score"><b>{score.toFixed(1)}</b><span><i style={{width: Math.max(0,Math.min(score,100)) + "%"}} /></span></div> : <small className="faculty-muted">Not scored yet</small>}</td>
+                                        <td><span className={student.isActive ? "faculty-status active" : "faculty-status inactive"}>{student.isActive ? "Active" : "Inactive"}</span></td>
+                                    </tr>;
+                                })}</tbody>
+                            </table>
+                        </div>
+                    )}
+                </section>
+
+                <footer className="faculty-footer"><b>Placement<span>360</span> · Faculty workspace</b><span>Helping every student move closer to career readiness.</span></footer>
+            </div>
+        </main>
+    );
 }
-
-const styles = {
-    page:{minHeight:"100vh",background:"#f4f7fc",padding:"36px max(20px,calc((100% - 1150px)/2))",fontFamily:"Inter,Segoe UI,sans-serif",color:"#172642"},
-    header:{display:"flex",justifyContent:"space-between",alignItems:"center",gap:20,marginBottom:28},
-    kicker:{fontSize:11,fontWeight:800,letterSpacing:1.5,color:"#6882a6"},
-    h1:{fontSize:32},
-    logout:{border:"1px solid #d7e1ee",background:"#fff",padding:"10px 15px",borderRadius:9,cursor:"pointer"},
-    cards:{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(170px,1fr))",gap:15},
-    card:{background:"#fff",border:"1px solid #e3eaf3",borderRadius:15,padding:22,boxShadow:"0 5px 20px #1b355b08"},
-    panel:{marginTop:24,background:"#fff",border:"1px solid #e3eaf3",borderRadius:16,padding:25},
-    table:{width:"100%",borderCollapse:"collapse",textAlign:"left",fontSize:13},
-};
