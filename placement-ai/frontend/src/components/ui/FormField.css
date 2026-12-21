@@ -1,0 +1,21 @@
+.ui-field { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.ui-field__label { color: #35405d; font-size: 11px; font-weight: 700; }
+.ui-field__control { position: relative; display: flex; align-items: center; }
+.ui-field__input {
+  width: 100%; min-height: 49px; padding: 0 14px;
+  color: #27324f; border: 1px solid #e3e6ef; border-radius: 11px;
+  background: #fbfcff; font: inherit; font-size: 12px; outline: none;
+  transition: border-color var(--p360-transition), box-shadow var(--p360-transition), background var(--p360-transition);
+}
+.ui-field__input::placeholder { color: #a2aabc; }
+.ui-field__input:hover { border-color: #d2d5e4; }
+.ui-field__input:focus { border-color: #887be8; background: #fff; box-shadow: var(--p360-focus-ring); outline: none; }
+.ui-field__input[aria-invalid="true"] { border-color: #e3a6ad; }
+.ui-field__control--leading .ui-field__input { padding-left: 43px; }
+.ui-field__control--trailing .ui-field__input { padding-right: 48px; }
+.ui-field__leading-icon { position: absolute; z-index: 1; left: 14px; display: inline-flex; color: #9aa3b6; pointer-events: none; }
+.ui-field__trailing { position: absolute; right: 8px; display: inline-flex; align-items: center; justify-content: center; }
+.ui-field__select { padding-right: 38px; cursor: pointer; }
+.ui-field__hint, .ui-field__error { font-size: 10px; line-height: 1.5; }
+.ui-field__hint { color: var(--p360-text-muted); }
+.ui-field__error { color: var(--p360-danger); }

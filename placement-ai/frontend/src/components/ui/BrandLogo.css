@@ -1,0 +1,9 @@
+.ui-brand { display: inline-flex; align-items: center; gap: 11px; flex-shrink: 0; text-decoration: none; }
+.ui-brand__mark {
+  width: 42px; height: 42px; display: grid; place-items: center;
+  color: #fff; border-radius: 13px;
+  background: linear-gradient(140deg, #7969ee, #5949ca);
+  box-shadow: 0 7px 17px rgba(102, 85, 220, .2);
+}
+.ui-brand__name { color: #1b2542; font-size: 18px; font-weight: 750; letter-spacing: -.55px; white-space: nowrap; }
+.ui-brand__name strong { color: var(--p360-primary); }

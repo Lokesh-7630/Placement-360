@@ -1,107 +1,178 @@
-import { apiRequest } from "../services/api";
 import { useState } from "react";
-import "./Login.css";
 import { useNavigate } from "react-router-dom";
+import {
+  BookOpenCheck,
+  Eye,
+  EyeOff,
+  LockKeyhole,
+  Mail,
+  Mic2,
+  ShieldCheck,
+  Sparkles,
+  Target,
+  UserRound,
+  ArrowRight,
+} from "lucide-react";
+
+import { Alert, Button, Card, InfoItem, SelectField, TextField } from "../components/ui";
+import { AuthLayout } from "../components/layout";
+import { apiRequest } from "../services/api";
+import "./Login.css";
+
+const roleOptions = [
+  { value: "student", label: "Student" },
+  { value: "faculty", label: "Faculty" },
+  { value: "placementOfficer", label: "Placement Officer" },
+];
+
+function LoginIntro() {
+  return (
+    <div className="auth-intro">
+      <span className="auth-eyebrow"><Sparkles size={14} aria-hidden="true" /> YOUR NEXT STEP STARTS HERE</span>
+      <h1>Make every step count.<span>Build your career with confidence.</span></h1>
+      <p className="auth-intro-description">
+        Your placement preparation, progress and opportunities come together
+        in one focused workspace.
+      </p>
+
+      <div className="auth-benefits" aria-label="Placement 360 features">
+        <InfoItem icon={Mic2} title="Practice with purpose" description="Prepare with structured mock interviews." />
+        <InfoItem icon={Target} title="Know where you stand" description="Understand your skills and progress." />
+        <InfoItem icon={BookOpenCheck} title="Keep improving" description="Follow a learning path built around your goals." />
+      </div>
+
+      <div className="auth-note"><ShieldCheck size={17} aria-hidden="true" /><span>A dedicated workspace for your placement journey.</span></div>
+    </div>
+  );
+}
 
 function Login() {
-    const navigate = useNavigate();
-    const [role, setRole] = useState("student");
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
-    const [showPassword, setShowPassword] = useState(false);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState("");
+  const navigate = useNavigate();
+  const [role, setRole] = useState("student");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        setError("");
-        setLoading(true);
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setError("");
+    setLoading(true);
 
-        try {
-            const data = await apiRequest("/auth/login", {
-                method: "POST",
-                body: JSON.stringify({ email, password })
-            });
+    try {
+      const data = await apiRequest("/auth/login", {
+        method: "POST",
+        body: JSON.stringify({ email, password }),
+      });
 
-            if (data.user.role !== role) {
-                throw new Error("Your account does not belong to the selected role.");
-            }
+      if (data.user.role !== role) {
+        throw new Error("Your account does not belong to the selected role.");
+      }
 
-            localStorage.setItem("token", data.token);
-            localStorage.setItem("user", JSON.stringify(data.user));
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("user", JSON.stringify(data.user));
 
-            if (data.user.role === "faculty") {
-                navigate("/faculty-dashboard", { replace: true });
-            } else if (data.user.role === "placementOfficer" || data.user.role === "admin") {
-                navigate("/placement-dashboard", { replace: true });
-            } else {
-                navigate("/dashboard", { replace: true });
-            }
-        } catch (err) {
-            setError(err.message || "Login failed. Please try again.");
-        } finally {
-            setLoading(false);
-        }
-    };
+      if (data.user.role === "faculty") {
+        navigate("/faculty-dashboard", { replace: true });
+      } else if (data.user.role === "placementOfficer" || data.user.role === "admin") {
+        navigate("/placement-dashboard", { replace: true });
+      } else {
+        navigate("/dashboard", { replace: true });
+      }
+    } catch (loginError) {
+      setError(loginError.message || "Login failed. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    return (
-        <div className="login-page">
-            <div className="login-card">
-                <h1 className="login-logo">
-                    Placement <span>360</span>
-                </h1>
-                <p className="login-subtitle">
-                    Welcome back! Login to continue.
-                </p>
+  const passwordToggle = (
+    <button
+      className="auth-password-toggle"
+      type="button"
+      onClick={() => setShowPassword((visible) => !visible)}
+      aria-label={showPassword ? "Hide password" : "Show password"}
+      aria-pressed={showPassword}
+    >
+      {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+    </button>
+  );
 
-                <form className="login-form" onSubmit={handleSubmit}>
-                    <label>Login As</label>
-                    <select value={role} onChange={(e) => setRole(e.target.value)}>
-                        <option value="student">Student</option>
-                        <option value="faculty">Faculty</option>
-                        <option value="placementOfficer">Placement Officer</option>
-                    </select>
+  return (
+    <AuthLayout intro={<LoginIntro />}>
+      <div className="auth-card-wrap">
+        <Card as="section" className="auth-card" aria-labelledby="auth-title">
+          <div className="auth-card-heading">
+            <span className="auth-card-icon"><UserRound size={20} aria-hidden="true" /></span>
+            <span className="auth-card-kicker">WELCOME TO PLACEMENT 360</span>
+            <h2 id="auth-title">Welcome back</h2>
+            <p>Sign in to continue to your workspace.</p>
+          </div>
 
-                    <label>Email Address</label>
-                    <input
-                        type="email"
-                        placeholder="Enter your email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        required
-                    />
+          <form className="auth-form" onSubmit={handleSubmit}>
+            <SelectField
+              id="role"
+              label="Sign in as"
+              leadingIcon={<UserRound size={18} />}
+              value={role}
+              onChange={(event) => setRole(event.target.value)}
+              autoComplete="off"
+              name="role"
+            >
+              {roleOptions.map((option) => <option value={option.value} key={option.value}>{option.label}</option>)}
+            </SelectField>
 
-                    <label>Password</label>
-                    <input
-                        type={showPassword ? "text" : "password"}
-                        placeholder="Enter your password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        required
-                    />
+            <TextField
+              id="email"
+              label="Email address"
+              type="email"
+              name="email"
+              placeholder="you@example.com"
+              leadingIcon={<Mail size={18} />}
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              autoComplete="username"
+              required
+            />
 
-                    <div className="password-toggle">
-                        <input
-                            type="checkbox"
-                            checked={showPassword}
-                            onChange={() => setShowPassword(!showPassword)}
-                        />
-                        <span>Show password</span>
-                    </div>
+            <TextField
+              id="password"
+              label="Password"
+              type={showPassword ? "text" : "password"}
+              name="password"
+              placeholder="Enter your password"
+              leadingIcon={<LockKeyhole size={18} />}
+              trailing={passwordToggle}
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              autoComplete="current-password"
+              required
+            />
 
-                    {error && <p className="login-error">{error}</p>}
+            {error ? <Alert variant="error">{error}</Alert> : null}
 
-                    <button type="submit" className="login-button" disabled={loading}>
-                        {loading ? "Logging in..." : "Login to Dashboard"}
-                    </button>
-                </form>
+            <Button
+              type="submit"
+              block
+              size="lg"
+              loading={loading}
+              endIcon={!loading ? <ArrowRight size={17} /> : undefined}
+              className="auth-submit"
+            >
+              {loading ? "Signing in..." : "Sign in to your account"}
+            </Button>
+          </form>
 
-                <p className="login-footer">
-                    Secure login for Placement 360
-                </p>
-            </div>
-        </div>
-    );
+          <div className="auth-card-footer">
+            <ShieldCheck size={15} aria-hidden="true" />
+            <span>Your account access is based on the role you select.</span>
+          </div>
+        </Card>
+        <p className="auth-support-copy">Need access? Contact your institution's placement administrator.</p>
+      </div>
+    </AuthLayout>
+  );
 }
 
 export default Login;

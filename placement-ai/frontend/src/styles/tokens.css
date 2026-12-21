@@ -1,0 +1,30 @@
+/* Placement 360 design tokens — single source of truth for every screen. */
+:root {
+  color-scheme: light;
+  --p360-page: #fbfbfe;
+  --p360-surface: #ffffff;
+  --p360-surface-soft: #f5f6fc;
+  --p360-surface-lilac: #f6f4ff;
+  --p360-text: #17213d;
+  --p360-text-strong: #202a47;
+  --p360-text-secondary: #68738d;
+  --p360-text-muted: #929bb0;
+  --p360-border: #e7e9f2;
+  --p360-border-strong: #d9dced;
+  --p360-primary: #6655dc;
+  --p360-primary-dark: #5141c5;
+  --p360-primary-soft: #eeeaff;
+  --p360-success: #299a78;
+  --p360-danger: #b54755;
+  --p360-danger-bg: #fff7f7;
+  --p360-danger-border: #f5d6da;
+  --p360-radius-sm: 8px;
+  --p360-radius-md: 12px;
+  --p360-radius-lg: 16px;
+  --p360-radius-xl: 22px;
+  --p360-shadow-card: 0 24px 70px rgba(40, 42, 83, .10), 0 3px 10px rgba(40, 42, 83, .035);
+  --p360-shadow-soft: 0 8px 24px rgba(40, 42, 83, .05);
+  --p360-focus-ring: 0 0 0 4px rgba(102, 85, 220, .12);
+  --p360-container: 1180px;
+  --p360-transition: 180ms ease;
+}

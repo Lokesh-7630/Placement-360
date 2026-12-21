@@ -1,0 +1,7 @@
+.ui-card {
+  min-width: 0;
+  border: 1px solid var(--p360-border);
+  border-radius: var(--p360-radius-xl);
+  background: var(--p360-surface);
+  box-shadow: var(--p360-shadow-card);
+}

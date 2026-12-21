@@ -1,52 +1,20 @@
-
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import "./styles/tokens.css";
 
 :root {
   font-family: 'Inter', sans-serif;
-  color: #f5f5ff;
-  background: #111329;
+  color: var(--p360-text);
+  background: var(--p360-page);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   font-smooth: always;
 }
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  min-width: 320px;
-  min-height: 100vh;
-  background: #111329;
-}
-
-button,
-a {
-  font: inherit;
-}
-
-button {
-  cursor: pointer;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-button:focus-visible,
-a:focus-visible {
-  outline: 2px solid #a89eff;
-  outline-offset: 4px;
-}
-
-::selection {
-  background: #6558e8;
-  color: white;
-}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { min-width: 320px; min-height: 100vh; color: var(--p360-text); background: var(--p360-page); }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid #a89eff; outline-offset: 4px; }
+::selection { background: var(--p360-primary); color: white; }
