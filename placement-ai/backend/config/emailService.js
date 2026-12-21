@@ -68,3 +68,36 @@ export const sendInvitationEmail = async ({
         throw error;
     }
 };
+
+
+// Notify an existing-password student when their account is reactivated.
+export const sendAccountReactivationEmail = async ({ email, name }) => {
+    const apiKey = process.env.BREVO_API_KEY;
+    if (!apiKey) throw new Error("BREVO_API_KEY is missing.");
+
+    const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+        method: "POST",
+        headers: { "api-key": apiKey, "Content-Type": "application/json", accept: "application/json" },
+        body: JSON.stringify({
+            sender: { name: "Placement-360", email: "chittelokesh647@gmail.com" },
+            to: [{ email, name }],
+            subject: "Your Placement-360 Account Has Been Reactivated",
+            htmlContent: `
+                <div style="font-family:Arial,sans-serif;padding:20px">
+                    <h2>Your account is active again</h2>
+                    <p>Hello ${name},</p>
+                    <p>Your Placement-360 account has been reactivated by the placement office.</p>
+                    <p>You can now sign in using your registered email address and existing password.</p>
+                    <p>If you did not expect this change, please contact your placement office.</p>
+                    <p>Regards,<br>Placement-360 Team</p>
+                </div>
+            `
+        })
+    });
+    const result = await response.json();
+    if (!response.ok) {
+        console.error("Brevo reactivation email error:", result);
+        throw new Error(result.message || "Account reactivation email failed.");
+    }
+    console.log("Brevo reactivation email sent:", result.messageId);
+};
