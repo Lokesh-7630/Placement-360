@@ -4,7 +4,7 @@ import MentorFeedback from "../models/MentorFeedback.js";
 import ExcelJS from "exceljs";
 import Student from "../models/Student.js";
 import { randomBytes, createHash } from "crypto";
-import { sendInvitationEmail } from "../config/emailService.js";
+import { sendInvitationEmail, sendAccountReactivationEmail } from "../config/emailService.js";
 import { normalizeDepartment, normalizeDepartmentList, getDepartmentMatchValues, expandDepartmentMatchValues } from "../utils/departmentUtils.js";
 
 const normalizeFacultyBranches = (branches, fallbackBranch = "") =>
@@ -431,16 +431,35 @@ export const updateStudentStatus = async (req, res) => {
         const previousStatus = student.isActive;
         student.isActive = true;
 
-        // Students who already have passwords don't need invitations
+        // Existing-password students get an account-reactivation notice,
+        // not a password-setup invitation.
         if (student.password) {
             student.activationTokenHash = undefined;
             student.activationTokenExpires = undefined;
-
             await student.save();
+
+            if (previousStatus === false) {
+                try {
+                    await sendAccountReactivationEmail({
+                        email: student.email,
+                        name: student.name
+                    });
+                } catch (emailError) {
+                    console.error("Student reactivation email failed:", emailError);
+                    student.isActive = false;
+                    await student.save();
+                    return res.status(500).json({
+                        success: false,
+                        message: "Student activation was rolled back because the reactivation email could not be sent. Please try again."
+                    });
+                }
+            }
 
             return res.status(200).json({
                 success: true,
-                message: "Student account activated successfully",
+                message: previousStatus === false
+                    ? "Student account reactivated and notification email sent successfully."
+                    : "Student account is already active.",
                 student: {
                     id: student._id,
                     name: student.name,
