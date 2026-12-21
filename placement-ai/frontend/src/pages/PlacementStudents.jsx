@@ -15,6 +15,7 @@ const PlacementStudents = () => {
     const [pagination, setPagination] = useState(null);
     const [branchFilter, setBranchFilter] = useState("");
     const [yearFilter, setYearFilter] = useState("");
+    const [refreshKey, setRefreshKey] = useState(0);
 
     const fetchStudents = async () => {
         try {
@@ -87,7 +88,7 @@ const PlacementStudents = () => {
         }, search ? 300 : 0);
 
         return () => clearTimeout(timer);
-    }, [page, search, statusFilter, branchFilter, yearFilter]);
+    }, [page, search, statusFilter, branchFilter, yearFilter, refreshKey]);
 
     if (loading) {
         return <h2 className="analytics-loading">Loading students...</h2>;
@@ -108,11 +109,14 @@ const PlacementStudents = () => {
             <section className="students-section student-add-section">
                 <StudentImport
                     onImportSuccess={() => {
-                        if (page === 1) {
-                            fetchStudents();
-                        } else {
-                            setPage(1);
-                        }
+                        // After adding/importing, clear any filters that could hide the new record
+                        // and force a fresh directory request even when already on page 1.
+                        setSearch("");
+                        setStatusFilter("all");
+                        setBranchFilter("");
+                        setYearFilter("");
+                        setPage(1);
+                        setRefreshKey(value => value + 1);
                     }}
                 />
             </section>
