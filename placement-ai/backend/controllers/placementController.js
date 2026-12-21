@@ -357,10 +357,19 @@ export const getPlacementStudents = async (req, res) => {
 
         // Fetch current page
         const students = await Student.find(filter)
-            .select("-password -activationTokenHash -activationTokenExpires")
+            .select("+password -activationTokenHash -activationTokenExpires")
             .sort({ name: 1 })
             .skip(skip)
             .limit(limit);
+
+        // Expose only whether a password exists; never return the password hash.
+        const safeStudents = students.map(student => {
+            const { password, ...studentData } = student.toObject();
+            return {
+                ...studentData,
+                hasPassword: Boolean(password)
+            };
+        });
 
         res.status(200).json({
             success: true,
@@ -370,8 +379,8 @@ export const getPlacementStudents = async (req, res) => {
                 totalPages: Math.ceil(totalStudents / limit),
                 pageSize: limit
             },
-            count: students.length,
-            students
+            count: safeStudents.length,
+            students: safeStudents
         });
 
     } catch (error) {

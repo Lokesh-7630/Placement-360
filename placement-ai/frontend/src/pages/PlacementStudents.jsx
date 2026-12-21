@@ -67,8 +67,8 @@ const PlacementStudents = () => {
         }
     };
 
-    const handleResendInvitation = async (studentId) => {
-        if (!window.confirm("Send a fresh password-setup invitation to this student?")) return;
+    const handleResendSetupEmail = async (studentId) => {
+        if (!window.confirm("Send a fresh password-setup email to this student?")) return;
         try {
             const data = await apiRequest(
                 `/placement/students/${studentId}/resend-invitation`,
@@ -228,13 +228,15 @@ const PlacementStudents = () => {
                                                     ? "Deactivate"
                                                     : "Activate"}
                                             </button>
-                                            <button
-                                                className="student-action-btn"
-                                                onClick={() => handleResendInvitation(student._id)}
-                                                title="Send a new password-setup email if the student has not set a password yet"
-                                            >
-                                                Resend Invitation
-                                            </button>
+                                            {student.hasPassword === false ? (
+                                                <button
+                                                    className="student-action-btn"
+                                                    onClick={() => handleResendSetupEmail(student._id)}
+                                                    title="Send a new password-setup email to a student who has not created a password"
+                                                >
+                                                    Resend Setup Email
+                                                </button>
+                                            ) : null}
                                         </td>
                                     </tr>
                                 ))}
