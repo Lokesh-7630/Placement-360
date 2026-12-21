@@ -229,6 +229,128 @@ export const importStudents = async (req, res) => {
     }
 };
 
+
+
+// Create one student manually and send a secure password-setup invitation.
+export const createStudent = async (req, res) => {
+    try {
+        const name = String(req.body.name || "").trim();
+        const email = String(req.body.email || "").trim().toLowerCase();
+        const branch = normalizeDepartment(req.body.branch);
+        const graduationYear = Number(req.body.graduationYear);
+        const rawSkills = req.body.skills;
+
+        const skills = [...new Set(
+            (Array.isArray(rawSkills) ? rawSkills : String(rawSkills || "").split(","))
+                .map(skill => String(skill).trim())
+                .filter(Boolean)
+        )];
+
+        if (!name || !email || !branch || !req.body.graduationYear) {
+            return res.status(400).json({
+                success: false,
+                message: "Name, email, branch, and graduation year are required."
+            });
+        }
+
+        if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+            return res.status(400).json({
+                success: false,
+                message: "Please enter a valid email address."
+            });
+        }
+
+        if (!Number.isInteger(graduationYear) || graduationYear < 2000 || graduationYear > 2100) {
+            return res.status(400).json({
+                success: false,
+                message: "Graduation year must be between 2000 and 2100."
+            });
+        }
+
+        if (skills.length > 30) {
+            return res.status(400).json({
+                success: false,
+                message: "Please enter no more than 30 skills."
+            });
+        }
+
+        const existing = await Student.findOne({ email }).select("_id");
+        if (existing) {
+            return res.status(409).json({
+                success: false,
+                message: "This email already belongs to an account."
+            });
+        }
+
+        const frontendUrl = process.env.FRONTEND_URL?.replace(/\\/+$/, "");
+        if (!frontendUrl) {
+            return res.status(500).json({
+                success: false,
+                message: "Frontend URL is not configured."
+            });
+        }
+
+        const activationToken = randomBytes(32).toString("hex");
+        const tokenHash = createHash("sha256").update(activationToken).digest("hex");
+
+        const student = await Student.create({
+            name,
+            email,
+            branch,
+            graduationYear,
+            skills,
+            role: "student",
+            isActive: true,
+            activationTokenHash: tokenHash,
+            activationTokenExpires: new Date(Date.now() + 24 * 60 * 60 * 1000)
+        });
+
+        const activationUrl = frontendUrl + "/set-password?token=" + activationToken;
+
+        try {
+            await sendInvitationEmail({
+                email: student.email,
+                name: student.name,
+                activationUrl
+            });
+        } catch (emailError) {
+            console.error("Student invitation email failed:", emailError);
+            await Student.findByIdAndDelete(student._id);
+            return res.status(500).json({
+                success: false,
+                message: "Student was not added because the invitation email could not be sent. Please try again."
+            });
+        }
+
+        return res.status(201).json({
+            success: true,
+            message: "Student added successfully. A password-setup invitation has been emailed.",
+            student: {
+                id: student._id,
+                name: student.name,
+                email: student.email,
+                branch: student.branch,
+                graduationYear: student.graduationYear,
+                skills: student.skills,
+                role: student.role,
+                isActive: student.isActive
+            }
+        });
+    } catch (error) {
+        if (error.code === 11000) {
+            return res.status(409).json({
+                success: false,
+                message: "This email already belongs to an account."
+            });
+        }
+        console.error("Create student error:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Failed to create student account."
+        });
+    }
+};
+
 export const getPlacementDashboardStats = async (req, res) => {
     try {
         const totalStudents = await Student.countDocuments({

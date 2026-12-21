@@ -105,7 +105,7 @@ const PlacementStudents = () => {
                 <p>View, search, filter, and manage registered students.</p>
             </header>
 
-            <section className="students-section">
+            <section className="students-section student-add-section">
                 <StudentImport
                     onImportSuccess={() => {
                         setPage(1);

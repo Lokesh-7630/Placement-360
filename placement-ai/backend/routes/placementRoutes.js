@@ -1,6 +1,7 @@
 import express from "express";
 import {
     importStudents,
+    createStudent,
     getPlacementDashboardStats,
     getPlacementStudents,
     updateStudentStatus,
@@ -28,6 +29,7 @@ const router = express.Router();
 
 router.get("/dashboard-stats", protect, authorize("placementOfficer", "admin"), getPlacementDashboardStats);
 router.get("/students", protect, authorize("placementOfficer", "admin"), getPlacementStudents);
+router.post("/students", protect, authorize("placementOfficer", "admin"), createStudent);
 router.patch("/students/:id/status", protect, authorize("placementOfficer", "admin"), updateStudentStatus);
 router.post("/students/:id/resend-invitation", protect, authorize("placementOfficer", "admin"), resendStudentInvitation);
 router.post("/import-students", protect, authorize("placementOfficer", "admin"), upload.single("file"), importStudents);
