@@ -5,7 +5,9 @@ import {
     registerStudent,
     loginUser,
     changePassword,
-    setStudentPassword
+    setStudentPassword,
+    forgotStudentPassword,
+    resetStudentPassword
 } from "../controllers/authController.js";
 
 import { protect, authorize } from "../middleware/authMiddleware.js";
@@ -20,6 +22,10 @@ router.post("/login", loginUser);
 
 // Set password using invitation token
 router.post("/set-password", setStudentPassword);
+
+// Student password recovery
+router.post("/forgot-password", forgotStudentPassword);
+router.post("/reset-password", resetStudentPassword);
 
 // Verify logged-in user
 router.get("/profile", protect, (req, res) => {

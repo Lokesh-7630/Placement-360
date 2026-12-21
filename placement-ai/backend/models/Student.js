@@ -44,6 +44,17 @@ const studentSchema = new mongoose.Schema(
             select: false
         },
 
+        // One-time password recovery token (only its hash is stored).
+        passwordResetTokenHash: {
+            type: String,
+            select: false
+        },
+
+        passwordResetExpires: {
+            type: Date,
+            select: false
+        },
+
         // Student information
         skills: {
             type: [String],

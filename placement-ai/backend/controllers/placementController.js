@@ -412,6 +412,8 @@ export const updateStudentStatus = async (req, res) => {
             student.isActive = false;
             student.activationTokenHash = undefined;
             student.activationTokenExpires = undefined;
+            student.passwordResetTokenHash = undefined;
+            student.passwordResetExpires = undefined;
 
             await student.save();
 
@@ -436,17 +438,41 @@ export const updateStudentStatus = async (req, res) => {
         if (student.password) {
             student.activationTokenHash = undefined;
             student.activationTokenExpires = undefined;
+
+            let resetUrl;
+            if (previousStatus === false) {
+                const frontendUrl = process.env.FRONTEND_URL?.replace(/\/+$/, "");
+                if (!frontendUrl) {
+                    student.isActive = false;
+                    await student.save();
+                    return res.status(500).json({
+                        success: false,
+                        message: "Student activation was rolled back because the frontend URL is not configured."
+                    });
+                }
+
+                const resetToken = randomBytes(32).toString("hex");
+                student.passwordResetTokenHash = createHash("sha256")
+                    .update(resetToken)
+                    .digest("hex");
+                student.passwordResetExpires = new Date(Date.now() + 30 * 60 * 1000);
+                resetUrl = `${frontendUrl}/reset-password?token=${resetToken}`;
+            }
+
             await student.save();
 
             if (previousStatus === false) {
                 try {
                     await sendAccountReactivationEmail({
                         email: student.email,
-                        name: student.name
+                        name: student.name,
+                        resetUrl
                     });
                 } catch (emailError) {
                     console.error("Student reactivation email failed:", emailError);
                     student.isActive = false;
+                    student.passwordResetTokenHash = undefined;
+                    student.passwordResetExpires = undefined;
                     await student.save();
                     return res.status(500).json({
                         success: false,

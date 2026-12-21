@@ -36,3 +36,7 @@
   .auth-card-wrap { max-width: 500px; margin: 0 auto; }
   .auth-card { padding: 28px 24px; }
 }
+
+.auth-forgot-password { display: flex; justify-content: flex-end; margin-top: -9px; font-size: 12px; }
+.auth-forgot-password a { color: var(--p360-primary, #6254d8); font-weight: 600; text-decoration: none; }
+.auth-forgot-password a:hover { text-decoration: underline; }

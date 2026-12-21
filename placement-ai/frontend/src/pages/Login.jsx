@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   BookOpenCheck,
   Eye,
@@ -149,6 +149,12 @@ function Login() {
               autoComplete="current-password"
               required
             />
+
+            {role === "student" ? (
+              <div className="auth-forgot-password">
+                <Link to="/forgot-password">Forgot password?</Link>
+              </div>
+            ) : null}
 
             {error ? <Alert variant="error">{error}</Alert> : null}
 

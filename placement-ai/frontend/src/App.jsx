@@ -19,6 +19,7 @@ import FacultyManagement from "./pages/FacultyManagement";
 import FacultyDashboard from "./pages/FacultyDashboard";
 import PlacementDrives from "./pages/PlacementDrives";
 import StudentPlacementDrives from "./pages/StudentPlacementDrives";
+import { ForgotPassword, ResetPassword } from "./pages/PasswordRecovery";
 
 function App() {
     return (
@@ -26,6 +27,8 @@ function App() {
             <Route path="/" element={<Landing />} />
             <Route element={<PublicRoute />}>
                 <Route path="/login" element={<Login />} />
+                <Route path="/forgot-password" element={<ForgotPassword />} />
+                <Route path="/reset-password" element={<ResetPassword />} />
                 <Route path="/set-password" element={<SetStudentPassword />} />
             </Route>
             <Route element={<ProtectedRoute />}>

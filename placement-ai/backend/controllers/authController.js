@@ -2,7 +2,8 @@
 import Student from "../models/Student.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import { createHash } from "crypto";
+import { createHash, randomBytes } from "crypto";
+import { sendPasswordResetEmail } from "../config/emailService.js";
 import { normalizeDepartment } from "../utils/departmentUtils.js";
 
 // Student Registration
@@ -284,6 +285,118 @@ export const setStudentPassword = async (req, res) => {
         return res.status(500).json({
             success: false,
             message: "Failed to set password."
+        });
+    }
+};
+
+
+// Request a password-reset email for an active student account.
+// The response is intentionally identical whether or not the email exists.
+export const forgotStudentPassword = async (req, res) => {
+    const genericMessage = "If an active student account exists for that email, a password-reset link has been sent.";
+
+    try {
+        const email = String(req.body.email || "").trim().toLowerCase();
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            return res.status(200).json({ success: true, message: genericMessage });
+        }
+
+        const student = await Student.findOne({
+            email,
+            role: "student",
+            isActive: true
+        }).select("+passwordResetTokenHash +passwordResetExpires");
+
+        if (student) {
+            const frontendUrl = process.env.FRONTEND_URL?.replace(/\/+$/, "");
+            if (!frontendUrl) {
+                console.error("Forgot password: FRONTEND_URL is not configured.");
+                return res.status(200).json({ success: true, message: genericMessage });
+            }
+
+            const resetToken = randomBytes(32).toString("hex");
+            student.passwordResetTokenHash = createHash("sha256")
+                .update(resetToken)
+                .digest("hex");
+            student.passwordResetExpires = new Date(Date.now() + 30 * 60 * 1000);
+            await student.save();
+
+            try {
+                await sendPasswordResetEmail({
+                    email: student.email,
+                    name: student.name,
+                    resetUrl: `${frontendUrl}/reset-password?token=${resetToken}`
+                });
+            } catch (emailError) {
+                student.passwordResetTokenHash = undefined;
+                student.passwordResetExpires = undefined;
+                await student.save();
+                console.error("Forgot password email failed:", emailError);
+            }
+        }
+
+        return res.status(200).json({ success: true, message: genericMessage });
+    } catch (error) {
+        console.error("Forgot student password error:", error);
+        return res.status(200).json({ success: true, message: genericMessage });
+    }
+};
+
+// Complete a password reset with a valid, single-use, unexpired token.
+export const resetStudentPassword = async (req, res) => {
+    try {
+        const { token, password } = req.body;
+
+        if (!token || !password) {
+            return res.status(400).json({
+                success: false,
+                message: "Reset token and new password are required."
+            });
+        }
+
+        if (String(password).length < 6) {
+            return res.status(400).json({
+                success: false,
+                message: "Password must be at least 6 characters long."
+            });
+        }
+
+        if (!/^[a-f0-9]{64}$/i.test(String(token))) {
+            return res.status(400).json({
+                success: false,
+                message: "This password-reset link is invalid or has expired."
+            });
+        }
+
+        const tokenHash = createHash("sha256").update(token).digest("hex");
+        const student = await Student.findOne({
+            passwordResetTokenHash: tokenHash,
+            passwordResetExpires: { $gt: new Date() },
+            role: "student",
+            isActive: true
+        }).select("+passwordResetTokenHash +passwordResetExpires +password");
+
+        if (!student) {
+            return res.status(400).json({
+                success: false,
+                message: "This password-reset link is invalid or has expired."
+            });
+        }
+
+        student.password = await bcrypt.hash(password, 10);
+        student.passwordResetTokenHash = undefined;
+        student.passwordResetExpires = undefined;
+        await student.save();
+
+        return res.status(200).json({
+            success: true,
+            message: "Password reset successfully. You can now sign in with your new password."
+        });
+    } catch (error) {
+        console.error("Reset student password error:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Unable to reset your password. Please try again."
         });
     }
 };
