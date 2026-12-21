@@ -549,7 +549,7 @@ export const resendStudentInvitation = async (req, res) => {
         if (student.password) {
             return res.status(400).json({ success: false, message: "This student already set a password. They can log in normally; an activation invitation is not needed." });
         }
-        const frontendUrl = process.env.FRONTEND_URL?.replace(/\\/+$/, "");
+        const frontendUrl = process.env.FRONTEND_URL?.replace(/\/+$/, "");
         if (!frontendUrl) {
             return res.status(500).json({ success: false, message: "Frontend URL is not configured." });
         }
