@@ -253,7 +253,7 @@ export const createStudent = async (req, res) => {
             });
         }
 
-        if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
             return res.status(400).json({
                 success: false,
                 message: "Please enter a valid email address."
@@ -282,7 +282,7 @@ export const createStudent = async (req, res) => {
             });
         }
 
-        const frontendUrl = process.env.FRONTEND_URL?.replace(/\\/+$/, "");
+        const frontendUrl = process.env.FRONTEND_URL?.replace(/\/+$/, "");
         if (!frontendUrl) {
             return res.status(500).json({
                 success: false,

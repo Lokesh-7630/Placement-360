@@ -108,8 +108,11 @@ const PlacementStudents = () => {
             <section className="students-section student-add-section">
                 <StudentImport
                     onImportSuccess={() => {
-                        setPage(1);
-                        fetchStudents();
+                        if (page === 1) {
+                            fetchStudents();
+                        } else {
+                            setPage(1);
+                        }
                     }}
                 />
             </section>
