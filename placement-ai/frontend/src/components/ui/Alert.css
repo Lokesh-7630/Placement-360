@@ -1,0 +1,5 @@
+.ui-alert { padding: 11px 12px; display: flex; align-items: flex-start; gap: 9px; border: 1px solid; border-radius: 10px; font-size: 11px; line-height: 1.55; }
+.ui-alert > svg { flex: 0 0 17px; margin-top: 1px; }
+.ui-alert--error { color: var(--p360-danger); border-color: var(--p360-danger-border); background: var(--p360-danger-bg); }
+.ui-alert--success { color: #237e65; border-color: #cceadd; background: #f2fbf6; }
+.ui-alert--info { color: #5546c4; border-color: #e5e1ff; background: #f8f6ff; }

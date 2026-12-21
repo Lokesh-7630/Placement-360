@@ -1,255 +1,340 @@
-import { useNavigate } from "react-router-dom"; 
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { BrandLogo, Button } from "./components/ui";
 import {
   ArrowRight,
-  Brain,
-  ChartNoAxesCombined,
+  BookOpenCheck,
+  BrainCircuit,
+  BriefcaseBusiness,
+  Check,
+  ChevronRight,
   GraduationCap,
-  Bot,
-  BookOpen,
-  Target,
+  Menu,
+  Mic2,
   ShieldCheck,
-  Users,
   Sparkles,
-  Menu
+  Target,
+  TrendingUp,
+  Users,
+  X,
 } from "lucide-react";
 
 import "./App.css";
 
 const features = [
   {
-    icon: Bot,
-    title: "AI Mock Interviews",
+    icon: Mic2,
+    eyebrow: "PRACTICE",
+    title: "AI mock interviews",
     description:
-      "Practice real-world technical and HR interviews with AI-generated questions and instant feedback."
+      "Build confidence with role-focused technical and HR interviews, then learn from structured feedback.",
   },
   {
-    icon: ChartNoAxesCombined,
-    title: "Performance Analytics",
+    icon: TrendingUp,
+    eyebrow: "MEASURE",
+    title: "Performance insights",
     description:
-      "Track your interview scores, understand your progress and measure your preparation."
+      "See how your interview scores change over time and understand where your preparation is improving.",
   },
   {
-    icon: Brain,
-    title: "Skill Gap Analysis",
+    icon: Target,
+    eyebrow: "IMPROVE",
+    title: "Skill gap analysis",
     description:
-      "Identify your strengths and weaknesses with intelligent skill matching and analysis."
+      "Identify strengths and missing skills so you can spend more time on what matters most.",
   },
   {
-    icon: BookOpen,
-    title: "Personalized Roadmaps",
+    icon: BookOpenCheck,
+    eyebrow: "PLAN",
+    title: "Personalized roadmaps",
     description:
-      "Follow structured learning plans designed around your individual improvement areas."
-  }
+      "Turn your improvement areas into a clear learning path with practical next steps.",
+  },
 ];
 
 const steps = [
   {
     number: "01",
-    title: "Create Your Profile",
-    description: "Add your skills, academic details and career interests."
+    title: "Set up your profile",
+    description: "Add your academic details, skills and the roles you want to pursue.",
   },
   {
     number: "02",
-    title: "Practice with AI",
-    description: "Attempt adaptive mock interviews tailored to your target role."
+    title: "Practice with purpose",
+    description: "Take AI-assisted mock interviews built around your preparation goals.",
   },
   {
     number: "03",
-    title: "Analyze Performance",
-    description: "Discover your strengths and the concepts you need to improve."
+    title: "Understand your progress",
+    description: "Review clear feedback, performance trends and skill gaps.",
   },
   {
     number: "04",
-    title: "Follow Your Roadmap",
-    description: "Improve consistently with personalized learning recommendations."
-  }
+    title: "Keep moving forward",
+    description: "Follow your roadmap and make each practice session count.",
+  },
 ];
 
-function App() {
-  const navigate = useNavigate();
+const navItems = [
+  ["Home", "#home"],
+  ["Features", "#features"],
+  ["How it works", "#how-it-works"],
+  ["About", "#about"],
+];
+
+function Brand({ onClick }) {
   return (
-    
-    <div className="app">
-      <nav className="navbar">
-        <a href="#home" className="brand">
-          <span className="brand-icon">
-            <GraduationCap size={25} />
-          </span>
-          <span>Placement <strong>360</strong></span>
-        </a>
+    <BrandLogo
+      href="#home"
+      onClick={onClick}
+      className="landing-brand"
+      markClassName="landing-brand-mark"
+      nameClassName="landing-brand-name"
+      iconSize={23}
+    />
+  );
+}
 
-        <div className="nav-links">
-          <a href="#home">Home</a>
-          <a href="#features">Features</a>
-          <a href="#how-it-works">How It Works</a>
-          <a href="#about">About</a>
+function Navbar({ onLogin }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const closeMenu = () => setMenuOpen(false);
+
+  return (
+    <header className="landing-header">
+      <nav className="landing-navbar" aria-label="Main navigation">
+        <Brand onClick={closeMenu} />
+
+        <div className="landing-nav-links">
+          {navItems.map(([label, href]) => (
+            <a href={href} key={href}>
+              {label}
+            </a>
+          ))}
         </div>
 
-        <div className="nav-actions">
-          <button className="login-btn" onClick={() => navigate("/login")}>Login</button>
-          <button className="primary-btn "onClick={() => navigate("/login")}>
-            Get Started <ArrowRight size={16} />
-          </button>
+        <div className="landing-nav-actions">
+          <Button variant="ghost" size="sm" className="landing-login-link" onClick={onLogin}>
+            Log in
+          </Button>
+          <Button variant="primary" className="landing-button landing-button-primary landing-nav-cta" endIcon={<ArrowRight size={16} />} onClick={onLogin}>
+            Get started
+          </Button>
         </div>
 
-        <button className="mobile-menu" aria-label="Open menu">
-          <Menu />
+        <button
+          className="landing-menu-toggle"
+          type="button"
+          aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={menuOpen}
+          aria-controls="landing-mobile-menu"
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          {menuOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
       </nav>
 
+      {menuOpen && (
+        <div className="landing-mobile-menu" id="landing-mobile-menu">
+          {navItems.map(([label, href]) => (
+            <a href={href} key={href} onClick={closeMenu}>
+              {label} <ChevronRight size={16} />
+            </a>
+          ))}
+          <Button variant="primary" className="landing-button landing-button-primary" endIcon={<ArrowRight size={16} />} onClick={onLogin}>
+            Get started
+          </Button>
+        </div>
+      )}
+    </header>
+  );
+}
+
+function DashboardPreview() {
+  return (
+    <div className="landing-preview-wrap" aria-label="Illustrative student performance dashboard preview">
+      <div className="landing-preview-orbit landing-preview-orbit-one" />
+      <div className="landing-preview-orbit landing-preview-orbit-two" />
+
+      <div className="landing-preview-card">
+        <div className="landing-preview-heading">
+          <div>
+            <span className="landing-preview-kicker">STUDENT OVERVIEW</span>
+            <h2>Your progress, at a glance.</h2>
+          </div>
+          <span className="landing-preview-avatar">S</span>
+        </div>
+
+        <div className="landing-preview-score-panel">
+          <div>
+            <span className="landing-preview-label">Preparation score</span>
+            <div className="landing-preview-score">78<span>/100</span></div>
+            <span className="landing-preview-positive"><TrendingUp size={14} /> Your progress is moving forward</span>
+          </div>
+          <div className="landing-score-ring" aria-label="78 percent">
+            <div className="landing-score-ring-inner"><strong>78%</strong><span>Overall</span></div>
+          </div>
+        </div>
+
+        <div className="landing-preview-metrics">
+          <div className="landing-preview-metric">
+            <span className="landing-metric-icon landing-metric-purple"><Mic2 size={17} /></span>
+            <strong>12</strong>
+            <span>Mock interviews</span>
+          </div>
+          <div className="landing-preview-metric">
+            <span className="landing-metric-icon landing-metric-blue"><Target size={17} /></span>
+            <strong>08</strong>
+            <span>Skills tracked</span>
+          </div>
+          <div className="landing-preview-metric">
+            <span className="landing-metric-icon landing-metric-green"><Check size={17} /></span>
+            <strong>06</strong>
+            <span>Goals completed</span>
+          </div>
+        </div>
+
+        <div className="landing-preview-focus">
+          <div className="landing-preview-focus-copy">
+            <span className="landing-preview-label">CURRENT FOCUS</span>
+            <strong>Technical interview preparation</strong>
+          </div>
+          <span className="landing-preview-focus-icon"><BrainCircuit size={19} /></span>
+          <div className="landing-preview-progress"><span /></div>
+          <div className="landing-preview-progress-meta"><span>Weekly learning goal</span><strong>4 of 5 hours</strong></div>
+        </div>
+      </div>
+
+      <div className="landing-floating-note landing-floating-note-top">
+        <span className="landing-floating-note-icon"><Sparkles size={16} /></span>
+        <span><strong>Practice smarter</strong><small>One step at a time</small></span>
+      </div>
+      <div className="landing-floating-note landing-floating-note-bottom">
+        <span className="landing-floating-check"><Check size={15} /></span>
+        <span><strong>Progress that you can see</strong><small>Your preparation journey</small></span>
+      </div>
+    </div>
+  );
+}
+
+function SectionHeading({ eyebrow, title, highlight, description }) {
+  return (
+    <div className="landing-section-heading">
+      <span className="landing-eyebrow">{eyebrow}</span>
+      <h2>{title} <span>{highlight}</span></h2>
+      <p>{description}</p>
+    </div>
+  );
+}
+
+function FeatureCard({ feature, index }) {
+  const Icon = feature.icon;
+  return (
+    <article className="landing-feature-card">
+      <div className="landing-feature-card-top">
+        <span className={`landing-feature-icon landing-feature-icon-${index + 1}`}><Icon size={21} /></span>
+        <span className="landing-feature-index">0{index + 1}</span>
+      </div>
+      <span className="landing-feature-eyebrow">{feature.eyebrow}</span>
+      <h3>{feature.title}</h3>
+      <p>{feature.description}</p>
+      <a href="#how-it-works" className="landing-text-link">Explore the process <ArrowRight size={15} /></a>
+    </article>
+  );
+}
+
+function Landing() {
+  const navigate = useNavigate();
+  const goToLogin = () => navigate("/login");
+
+  return (
+    <div className="landing-page">
+      <Navbar onLogin={goToLogin} />
+
       <main>
-        <section className="hero" id="home">
-          <div className="hero-content">
-            <div className="hero-badge">
-              <Sparkles size={15} />
-              AI-POWERED PLACEMENT PREPARATION
-            </div>
-
-            <h1>
-              Your Career.
-              <br />
-              Your Preparation.
-              <br />
-              <span>Your Future.</span>
-            </h1>
-
-            <p className="hero-description">
-              Get placement ready with intelligent mock interviews,
-              personalized performance insights and AI-powered learning
-              roadmaps.
+        <section className="landing-hero" id="home">
+          <div className="landing-hero-copy">
+            <div className="landing-hero-badge"><span><Sparkles size={14} /></span> YOUR CAREER JOURNEY, POWERED BY AI</div>
+            <h1>Prepare with purpose.<br /><span>Present your best.</span></h1>
+            <p className="landing-hero-description">
+              Make placement preparation more focused with AI mock interviews,
+              actionable performance insights and personalized learning roadmaps.
             </p>
-
-            <div className="hero-actions">
-              <button className="primary-btn hero-btn" onClick={() => navigate("/login")}>
-                Start Your Journey <ArrowRight size={18} />
-              </button>
-              <a href="#features" className="secondary-btn">
-                Explore Features
+            <div className="landing-hero-actions">
+              <Button variant="primary" className="landing-button landing-button-primary landing-hero-cta" endIcon={<ArrowRight size={17} />} onClick={goToLogin}>
+                Start your journey
+              </Button>
+              <a href="#features" className="landing-button landing-button-secondary">
+                Explore features <ChevronRight size={17} />
               </a>
             </div>
-
-            <div className="hero-note">
-              <ShieldCheck size={17} />
-              Built to make your placement preparation smarter.
-            </div>
+            <div className="landing-hero-assurance"><ShieldCheck size={17} /> A clearer path from preparation to placement.</div>
           </div>
 
-          <div className="hero-visual">
-            <div className="glow"></div>
+          <DashboardPreview />
+          <div className="landing-hero-decoration landing-hero-decoration-one" />
+          <div className="landing-hero-decoration landing-hero-decoration-two" />
+        </section>
 
-            <div className="preview-card">
-              <div className="preview-top">
-                <div>
-                  <span className="muted-label">YOUR PREPARATION</span>
-                  <h3>Performance Overview</h3>
-                </div>
-                <span className="live-dot">● LIVE</span>
-              </div>
+        <section className="landing-trust-strip" aria-label="Platform highlights">
+          <div><BrainCircuit size={18} /><span>AI-assisted preparation</span></div>
+          <i />
+          <div><Target size={18} /><span>Goal-oriented learning</span></div>
+          <i />
+          <div><BriefcaseBusiness size={18} /><span>Career-focused practice</span></div>
+          <i />
+          <div><Users size={18} /><span>Built for students</span></div>
+        </section>
 
-              <div className="score-card">
-                <div>
-                  <span className="muted-label">Average Score</span>
-                  <h2>78<span>/100</span></h2>
-                  <span className="positive">Keep improving!</span>
-                </div>
-                <div className="score-circle">
-                  <span>78%</span>
-                </div>
-              </div>
-
-              <div className="preview-stats">
-                <div>
-                  <Bot size={20} />
-                  <strong>12</strong>
-                  <span>Interviews</span>
-                </div>
-                <div>
-                  <Target size={20} />
-                  <strong>08</strong>
-                  <span>Skills tracked</span>
-                </div>
-              </div>
-
-              <div className="preview-bottom">
-                <Sparkles size={17} />
-                Your personalized learning journey starts here.
-              </div>
-            </div>
+        <section className="landing-section landing-features" id="features">
+          <SectionHeading
+            eyebrow="A COMPLETE PREPARATION SPACE"
+            title="Everything you need to"
+            highlight="move forward."
+            description="Bring your practice, progress and learning plan together in one place."
+          />
+          <div className="landing-feature-grid">
+            {features.map((feature, index) => <FeatureCard feature={feature} index={index} key={feature.title} />)}
           </div>
         </section>
 
-        <section className="features-section" id="features">
-          <div className="section-heading">
-            <span className="section-tag">WHAT WE OFFER</span>
-            <h2>Everything You Need to <span>Get Hired</span></h2>
-            <p>
-              One platform to practice, analyze, improve and prepare for
-              your dream career.
-            </p>
-          </div>
-
-          <div className="feature-grid">
-            {features.map((feature) => {
-              const Icon = feature.icon;
-
-              return (
-                <article className="feature-card" key={feature.title}>
-                  <div className="feature-icon">
-                    <Icon size={25} />
-                  </div>
-                  <h3>{feature.title}</h3>
-                  <p>{feature.description}</p>
-                  <a href="#how-it-works">
-                    Learn more <ArrowRight size={15} />
-                  </a>
+        <section className="landing-process-section" id="how-it-works">
+          <div className="landing-process-inner">
+            <div className="landing-process-intro">
+              <span className="landing-eyebrow">A SIMPLE, GUIDED FLOW</span>
+              <h2>Small steps.<br /><span>Stronger outcomes.</span></h2>
+              <p>Preparation works best when you know what to do next. Placement 360 helps you turn practice into a consistent routine.</p>
+              <Button variant="outline" className="landing-button landing-button-outline" endIcon={<ArrowRight size={16} />} onClick={goToLogin}>Begin preparing</Button>
+            </div>
+            <div className="landing-steps-list">
+              {steps.map((step) => (
+                <article className="landing-step" key={step.number}>
+                  <span className="landing-step-number">{step.number}</span>
+                  <div><h3>{step.title}</h3><p>{step.description}</p></div>
+                  <ChevronRight className="landing-step-chevron" size={19} />
                 </article>
-              );
-            })}
+              ))}
+            </div>
           </div>
         </section>
 
-        <section className="steps-section" id="how-it-works">
-          <div className="section-heading">
-            <span className="section-tag">SIMPLE PROCESS</span>
-            <h2>Your Journey to <span>Placement Success</span></h2>
-            <p>Four steps to make your preparation more effective.</p>
+        <section className="landing-cta-section" id="about">
+          <div className="landing-cta-glow" />
+          <div className="landing-cta-content">
+            <span className="landing-cta-kicker"><GraduationCap size={16} /> YOUR NEXT CHAPTER STARTS HERE</span>
+            <h2>Make your next opportunity <span>your best one.</span></h2>
+            <p>Build confidence, strengthen your skills and walk into every opportunity better prepared.</p>
           </div>
-
-          <div className="steps-grid">
-            {steps.map((step) => (
-              <article className="step-card" key={step.number}>
-                <span className="step-number">{step.number}</span>
-                <h3>{step.title}</h3>
-                <p>{step.description}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section className="cta-section" id="about">
-          <div>
-            <span className="section-tag">YOUR NEXT CHAPTER STARTS HERE</span>
-            <h2>Ready to Take Your Placement Preparation to the Next Level?</h2>
-            <p>Build confidence. Improve your skills. Prepare for success.</p>
-          </div>
-          <button className="primary-btn" onClick={() => navigate("/login")}>
-            Get Started <ArrowRight size={18} />
-          </button>
+          <Button variant="light" className="landing-button landing-button-white" endIcon={<ArrowRight size={17} />} onClick={goToLogin}>Get started</Button>
         </section>
       </main>
 
-      <footer className="footer">
-        <a href="#home" className="brand">
-          <span className="brand-icon">
-            <GraduationCap size={22} />
-          </span>
-          <span>Placement <strong>360</strong></span>
-        </a>
-        <p>Empowering students for a better career.</p>
-        <span>© 2026 Placement 360. All rights reserved.</span>
+      <footer className="landing-footer">
+        <Brand />
+        <p>Helping students prepare for what comes next.</p>
+        <span>© {new Date().getFullYear()} Placement 360. All rights reserved.</span>
       </footer>
     </div>
   );
 }
 
-export default App;
+export default Landing;

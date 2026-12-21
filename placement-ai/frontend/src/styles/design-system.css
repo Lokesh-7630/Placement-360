@@ -1,0 +1,351 @@
+/* Placement 360 — permanent shared design system
+   Light surfaces + indigo/violet accent. Loaded after page styles to
+   consistently theme every existing route without changing business logic. */
+
+:root {
+  color-scheme: light;
+  --p360-bg: #f6f7fb;
+  --p360-surface: #ffffff;
+  --p360-surface-soft: #f8f8ff;
+  --p360-surface-tint: #f0efff;
+  --p360-ink: #18213b;
+  --p360-ink-soft: #34405c;
+  --p360-muted: #74809a;
+  --p360-muted-2: #97a0b3;
+  --p360-line: #e6e8f1;
+  --p360-line-strong: #d9dced;
+  --p360-primary: #6857d9;
+  --p360-primary-strong: #5746c6;
+  --p360-primary-soft: #eeecff;
+  --p360-primary-tint: #f6f4ff;
+  --p360-success: #16845d;
+  --p360-success-bg: #e8f7f0;
+  --p360-warning: #a66a12;
+  --p360-warning-bg: #fff5df;
+  --p360-danger: #c24e5a;
+  --p360-danger-bg: #fff0f1;
+  --p360-info: #3268b4;
+  --p360-info-bg: #edf4ff;
+  --p360-radius-sm: 8px;
+  --p360-radius: 12px;
+  --p360-radius-lg: 18px;
+  --p360-shadow-sm: 0 2px 8px rgba(28, 35, 70, .04);
+  --p360-shadow: 0 8px 24px rgba(28, 35, 70, .06);
+  --p360-shadow-lg: 0 18px 48px rgba(28, 35, 70, .10);
+  --p360-font: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: var(--p360-font);
+  color: var(--p360-ink);
+  background: var(--p360-bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+html { background: var(--p360-bg); scroll-behavior: smooth; }
+body, #root { min-width: 320px; min-height: 100vh; margin: 0; background: var(--p360-bg); color: var(--p360-ink); font-family: var(--p360-font); }
+body { -webkit-font-smoothing: antialiased; }
+*, *::before, *::after { box-sizing: border-box; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid rgba(104,87,217,.22); outline-offset: 2px; }
+
+/* Universal page canvases */
+.app, .login-page, .profile-page, .ai-interview-page, .interview-session,
+.interview-history-page, .results-page, .skill-analysis-page, .roadmap-page,
+.student-drives-layout, .student-layout, .placement-dashboard, .faculty-shell,
+.analytics-page, .placement-students-page, .faculty-management,
+.student-drives-main, .student-main, .dashboard-content, .drives-content,
+.interview-completed, .interview-session-page, .set-password-page {
+  background: var(--p360-bg) !important;
+  color: var(--p360-ink) !important;
+  font-family: var(--p360-font) !important;
+}
+
+/* Shared typography */
+:is(.login-page,.profile-page,.ai-interview-page,.interview-session,.interview-history-page,.results-page,.skill-analysis-page,.roadmap-page,.analytics-page,.placement-students-page,.faculty-management,.student-drives-main,.student-main,.dashboard-content,.drives-content) h1,
+:is(.login-page,.profile-page,.ai-interview-page,.interview-session,.interview-history-page,.results-page,.skill-analysis-page,.roadmap-page,.analytics-page,.placement-students-page,.faculty-management,.student-drives-main,.student-main,.dashboard-content,.drives-content) h2,
+:is(.login-page,.profile-page,.ai-interview-page,.interview-session,.interview-history-page,.results-page,.skill-analysis-page,.roadmap-page,.analytics-page,.placement-students-page,.faculty-management,.student-drives-main,.student-main,.dashboard-content,.drives-content) h3,
+:is(.login-page,.profile-page,.ai-interview-page,.interview-session,.interview-history-page,.results-page,.skill-analysis-page,.roadmap-page,.analytics-page,.placement-students-page,.faculty-management,.student-drives-main,.student-main,.dashboard-content,.drives-content) h4 { color: var(--p360-ink); }
+:is(.login-page,.profile-page,.ai-interview-page,.interview-session,.interview-history-page,.results-page,.skill-analysis-page,.roadmap-page,.analytics-page,.placement-students-page,.faculty-management,.student-drives-main,.student-main,.dashboard-content,.drives-content) p { color: var(--p360-muted); }
+
+/* Shared buttons — existing classes across all route pages */
+:is(.primary-btn,.login-button,.start-interview-main,.start-interview-btn,.logout-button,.hero-action,
+.faculty-primary,.analysis-button,.results-dashboard-btn,.analysis-back-button,.roadmap-back-button,
+.profile-edit-btn,.profile-form-buttons button:first-child,.student-apply-btn,.drive-primary,
+.students-pagination button,.student-applied-btn,.action-card button,.placement-nav button,
+.hero-cta,.dashboard-action,.submit-answer-btn,.end-interview-btn) {
+  border: 1px solid transparent !important;
+  border-radius: 10px !important;
+  background: linear-gradient(135deg,var(--p360-primary),#8171eb) !important;
+  color: #fff !important;
+  box-shadow: 0 5px 14px rgba(104,87,217,.16);
+  font-weight: 650;
+  transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+}
+:is(.primary-btn,.login-button,.start-interview-main,.start-interview-btn,.faculty-primary,.analysis-button,.results-dashboard-btn,.analysis-back-button,.roadmap-back-button,.profile-edit-btn,.profile-form-buttons button:first-child,.student-apply-btn,.drive-primary,.submit-answer-btn):hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 9px 20px rgba(104,87,217,.22); }
+:is(button,a)[disabled], button:disabled { opacity: .58; cursor: not-allowed !important; }
+:is(.secondary-btn,.faculty-secondary,.drive-secondary,.faculty-refresh,.faculty-logout,.profile-header button,.students-filter-bar button,.student-drives-sidebar button,.login-btn,.back-button,.logout-button.secondary) {
+  border: 1px solid var(--p360-line-strong) !important; border-radius: 10px !important; background: var(--p360-surface) !important; color: var(--p360-ink-soft) !important; box-shadow: none;
+}
+
+/* Shared cards and panels */
+:is(.login-card,.profile-card,.interview-form,.interview-info,.history-stat-card,.history-card,
+.result-card,.result-question-card,.analysis-card,.recommendation-card,.roadmap-summary,
+.roadmap-day,.roadmap-advice,.analytics-card,.analytics-table-container,
+.students-section,.students-table-container,.faculty-panel,.faculty-performance,
+.student-drive-profile,.student-drive-card,.dashboard-panel,.stat-card,.quick-card,
+.action-card,.drive-panel,.drive-card,.student-drives-card,.mentor-feedback-section,
+.mentor-feedback-card,.previous-evaluation,.interview-question,.interview-completed,
+.faculty-error,.faculty-detail-modal,.faculty-mentoring-form,.faculty-interview-card,
+.placement-students-page .students-section,.placement-dashboard .stat-card) {
+  background: var(--p360-surface) !important;
+  color: var(--p360-ink) !important;
+  border: 1px solid var(--p360-line) !important;
+  border-radius: var(--p360-radius-lg) !important;
+  box-shadow: var(--p360-shadow-sm);
+}
+:is(.profile-card,.interview-form,.interview-info,.history-card,.result-card,.result-question-card,.analysis-card,.recommendation-card,.roadmap-summary,.roadmap-day,.roadmap-advice,.analytics-card,.students-section,.faculty-panel,.faculty-performance,.student-drive-profile,.student-drive-card,.dashboard-panel,.quick-card,.action-card,.drive-panel,.drive-card,.mentor-feedback-section,.previous-evaluation,.interview-question) { padding: clamp(18px,2.4vw,28px); }
+
+/* Login and password setup */
+.login-page { min-height: 100vh; display: grid; place-items: center; padding: 32px 18px; background: radial-gradient(circle at 12% 10%, #efedff 0, transparent 35%), radial-gradient(circle at 90% 85%, #efefff 0, transparent 32%), var(--p360-bg) !important; }
+.login-card { width: min(100%, 470px); padding: clamp(26px,4vw,42px) !important; }
+.login-logo { color: var(--p360-ink) !important; letter-spacing: -1px; }
+.login-logo span { color: var(--p360-primary) !important; }
+.login-subtitle,.login-footer { color: var(--p360-muted) !important; }
+.login-form label { color: var(--p360-ink-soft) !important; font-size: 13px; font-weight: 650; }
+.login-form input,.login-form select,.profile-edit-form input,.profile-edit-form select,.profile-edit-form textarea,
+.faculty-mentoring-form input,.faculty-mentoring-form textarea,.drive-form input,.drive-form select,.drive-form textarea,
+.form-group input,.form-group select,.form-group textarea,.text-answer-input textarea,
+input:not([type="checkbox"]):not([type="radio"]),select,textarea {
+  color: var(--p360-ink) !important; background: #fff !important; border: 1px solid var(--p360-line-strong) !important; border-radius: 9px !important;
+}
+input::placeholder,textarea::placeholder { color: #a1a9b8 !important; }
+:is(.login-form input,.login-form select,.profile-edit-form input,.profile-edit-form select,.profile-edit-form textarea,.faculty-mentoring-form input,.faculty-mentoring-form textarea,.drive-form input,.drive-form select,.drive-form textarea,.form-group input,.form-group select,.form-group textarea, .text-answer-input textarea):focus,
+input:not([type="checkbox"]):not([type="radio"]):focus,select:focus,textarea:focus { border-color: var(--p360-primary) !important; box-shadow: 0 0 0 3px rgba(104,87,217,.12) !important; }
+.login-error,.profile-error,.analytics-error,.interview-error,.history-error,.roadmap-error,.analysis-error { color: var(--p360-danger) !important; }
+.login-form .password-toggle { color: var(--p360-muted) !important; }
+
+/* Shared brand and navigation surfaces */
+.navbar,.student-sidebar,.student-drives-sidebar,.placement-nav,.faculty-topbar,.interview-header {
+  background: var(--p360-surface) !important; color: var(--p360-ink) !important; border-color: var(--p360-line) !important;
+}
+.student-sidebar,.student-drives-sidebar,.placement-nav { border-right: 1px solid var(--p360-line) !important; box-shadow: 2px 0 12px rgba(28,35,70,.025); }
+:is(.student-brand,.student-drives-brand,.placement-brand,.faculty-brand,.brand) { color: var(--p360-ink) !important; }
+:is(.student-brand span,.student-drives-brand span,.brand-highlight,.faculty-brand b span,.brand strong) { color: var(--p360-primary) !important; }
+:is(.sidebar-label,.student-drives-sidebar>small,.section-kicker,.eyebrow,.drives-eyebrow,.faculty-section-kicker,.faculty-kicker,.interview-intro>span,.section-tag,.hero-badge) { color: var(--p360-primary) !important; }
+:is(.student-nav .nav-item,.student-drives-sidebar nav a,.placement-nav .nav-link,.nav-links a) { color: var(--p360-muted) !important; border-radius: 9px; transition: background .18s,color .18s; }
+:is(.student-nav .nav-item:hover,.student-drives-sidebar nav a:hover,.placement-nav .nav-link:hover,.nav-links a:hover),
+:is(.student-nav .nav-item.active,.student-drives-sidebar nav a.active,.placement-nav .nav-link.active) { color: var(--p360-primary-strong) !important; background: var(--p360-primary-soft) !important; }
+:is(.student-user h4,.faculty-user b,.faculty-brand b) { color: var(--p360-ink) !important; }
+:is(.user-avatar,.faculty-avatar,.faculty-student>span,.student-company-logo,.profile-avatar,.brand-icon,.faculty-brand-mark) { background: var(--p360-primary-soft) !important; color: var(--p360-primary) !important; }
+
+/* Student dashboard */
+.student-main { padding: clamp(20px,3vw,38px) !important; }
+.student-header { color: var(--p360-ink) !important; border-color: var(--p360-line) !important; }
+.welcome-banner,.dashboard-hero { background: linear-gradient(115deg,#f0efff,#f8f7ff 65%,#f4f2ff) !important; color: var(--p360-ink) !important; border: 1px solid #e5e1ff !important; border-radius: 20px !important; box-shadow: var(--p360-shadow-sm); }
+:is(.welcome-banner h1,.welcome-banner h2,.dashboard-hero h1,.dashboard-hero h2) { color: var(--p360-ink) !important; }
+:is(.welcome-banner p,.dashboard-hero p) { color: var(--p360-muted) !important; }
+.stats-grid,.stats-container,.analytics-stats { gap: 16px; }
+:is(.stat-card,.faculty-stat,.analytics-card,.history-stat-card) { box-shadow: var(--p360-shadow-sm); }
+:is(.stat-card h2,.stat-card h3,.faculty-stat-number strong,.analytics-card h3) { color: var(--p360-ink) !important; }
+:is(.stat-card p,.stat-card small,.stat-foot,.faculty-stat>p,.faculty-stat>small,.analytics-card p) { color: var(--p360-muted) !important; }
+:is(.stat-icon,.feature-icon,.action-icon,.quick-icon,.faculty-stat-icon) { background: var(--p360-primary-soft) !important; color: var(--p360-primary) !important; }
+:is(.dashboard-panel,.mentor-feedback-section) { border-radius: 16px !important; }
+:is(.panel-heading h3,.section-heading h2,.section-title h2) { color: var(--p360-ink) !important; }
+:is(.performance-content,.performance-details,.roadmap-progress,.roadmap-task) { color: var(--p360-ink-soft) !important; }
+.score-circle { border-color: var(--p360-primary) !important; border-right-color: #e2e0f4 !important; color: var(--p360-primary) !important; }
+:is(.progress-track,.progress-track span,.progress-track i) { background-color: #e9e8f5 !important; }
+.progress-track div,.progress-fill { background: linear-gradient(90deg,var(--p360-primary),#a092f3) !important; }
+
+/* Placement officer dashboard, students and drives */
+.placement-dashboard .placement-nav { min-height: 68px; border-bottom: 1px solid var(--p360-line) !important; }
+.placement-dashboard .dashboard-content,.drives-content { width: min(1240px,calc(100% - 48px)); margin: 0 auto; padding: 30px 0 42px; }
+.dashboard-hero { padding: clamp(24px,3vw,36px) !important; }
+:is(.dashboard-hero .eyebrow,.dashboard-hero .section-kicker) { color: var(--p360-primary) !important; }
+:is(.dashboard-hero h1,.dashboard-hero h2,.dashboard-hero p) { color: var(--p360-ink) !important; }
+:is(.status-dot,.live-tag) { background: var(--p360-success-bg) !important; color: var(--p360-success) !important; }
+:is(.total-card,.stat-card,.drive-card,.students-table-container) { border: 1px solid var(--p360-line) !important; }
+:is(.action-card,.drive-card) { transition: transform .18s ease,box-shadow .18s ease; }
+:is(.action-card,.drive-card):hover { transform: translateY(-2px); box-shadow: var(--p360-shadow); }
+:is(.distribution-item,.distribution-note,.drive-meta,.drive-detail,.drive-required,.faculty-department-chip,.faculty-no-departments) { background: var(--p360-surface-soft) !important; color: var(--p360-ink-soft) !important; border-color: var(--p360-line) !important; }
+:is(.year-chip,.faculty-department-chip) { border: 1px solid var(--p360-line-strong) !important; color: var(--p360-muted) !important; background: #fff !important; }
+:is(.year-chip.active,.faculty-department-chip.selected) { border-color: var(--p360-primary) !important; color: var(--p360-primary) !important; background: var(--p360-primary-soft) !important; }
+.placement-students-page { min-height: 100vh; padding: clamp(20px,3vw,38px) !important; }
+:is(.students-header h1,.students-section h2,.students-header h2) { color: var(--p360-ink) !important; }
+.students-filter-bar { background: var(--p360-surface) !important; border: 1px solid var(--p360-line) !important; border-radius: 12px; padding: 14px; }
+:is(.students-table,.faculty-table,.analytics-table) { background: #fff !important; color: var(--p360-ink) !important; border-collapse: separate; border-spacing: 0; }
+:is(.students-table th,.faculty-table th,.analytics-table th) { background: #f4f3ff !important; color: #55517b !important; border-bottom: 1px solid var(--p360-line) !important; }
+:is(.students-table td,.faculty-table td,.analytics-table td) { color: var(--p360-ink-soft) !important; border-bottom: 1px solid #eff0f5 !important; }
+:is(.students-table tr:hover,.faculty-table tbody tr:hover,.analytics-table tr:hover) { background: #faf9ff !important; }
+:is(.student-status,.faculty-status,.student-open-tag,.history-card-score,.score-badge,.priority-badge,.task-status) { border-radius: 999px !important; }
+:is(.student-action-btn,.faculty-edit-button,.faculty-view-button) { border: 1px solid #dedafc !important; color: var(--p360-primary) !important; background: #f7f6ff !important; border-radius: 8px !important; }
+.students-pagination { color: var(--p360-muted) !important; }
+
+/* Faculty dashboard and management */
+.faculty-shell { min-height: 100vh; }
+.faculty-topbar { box-shadow: 0 1px 0 var(--p360-line); }
+.faculty-content { width: min(1240px,calc(100% - 48px)) !important; }
+.faculty-hero { background: linear-gradient(115deg,#f0efff,#f8f7ff 70%,#f3f0ff) !important; color: var(--p360-ink) !important; border: 1px solid #e6e2ff !important; box-shadow: var(--p360-shadow-sm) !important; }
+:is(.faculty-hero h1,.faculty-hero h1 em) { color: var(--p360-ink) !important; }
+.faculty-hero-copy>p:not(.faculty-kicker),.faculty-hero-side>p,.faculty-hero-side>small,.faculty-side-foot,.faculty-tags span { color: var(--p360-muted) !important; }
+.faculty-hero-side { background: #fff !important; border-color: var(--p360-line) !important; }
+.faculty-hero-side>strong { color: var(--p360-primary) !important; }
+.faculty-tags span { border-color: var(--p360-line) !important; background: var(--p360-surface) !important; }
+.faculty-orbit { border-color: #e4e0ff !important; }
+.faculty-stat { border-radius: 14px !important; }
+.faculty-stat-icon.blue,.faculty-stat-icon.violet,.faculty-stat-icon.cyan { color: var(--p360-primary) !important; background: var(--p360-primary-soft) !important; }
+.faculty-stat-icon.green { color: var(--p360-success) !important; background: var(--p360-success-bg) !important; }
+.faculty-performance,.faculty-detail-modal { background: #fff !important; }
+.faculty-error { background: #fff !important; }
+.faculty-management { min-height: 100vh; padding: clamp(20px,3vw,38px) !important; }
+:is(.faculty-management .faculty-panel,.faculty-mentoring-form) { background: #fff !important; }
+:is(.faculty-form-heading,.faculty-list-heading,.faculty-page-header) { color: var(--p360-ink) !important; }
+
+/* Student placement drives */
+.student-drives-main { padding: clamp(20px,3vw,38px) !important; }
+.student-drives-header h1 { color: var(--p360-ink) !important; }
+.student-drives-header>div:first-child>span,.student-drive-skills small { color: var(--p360-primary) !important; }
+.student-drive-count { background: var(--p360-primary-soft) !important; border-color: #dfdcff !important; }
+.student-drive-count strong { color: var(--p360-primary) !important; }
+.student-drive-profile { border-radius: 14px !important; }
+.student-drive-card { border-radius: 15px !important; }
+.student-drive-card h2 { color: var(--p360-ink) !important; }
+.student-drive-card-head p,.student-drive-description,.student-drive-tags { color: var(--p360-muted) !important; }
+.student-drive-eligibility { color: var(--p360-primary-strong) !important; background: var(--p360-primary-tint) !important; border: 1px solid #e7e3ff; }
+.student-drive-eligibility p { color: var(--p360-success) !important; }
+.student-apply-btn:disabled { color: var(--p360-muted) !important; background: #eff0f5 !important; }
+.student-applied-btn { color: var(--p360-success) !important; background: var(--p360-success-bg) !important; }
+
+/* Profile and account pages */
+.profile-page { padding: clamp(20px,4vw,44px) !important; }
+.profile-header h1 { color: var(--p360-ink) !important; }
+.profile-header p,.profile-card>p { color: var(--p360-muted) !important; }
+.profile-card { max-width: 860px; }
+.profile-details div { background: var(--p360-surface-soft) !important; border: 1px solid var(--p360-line) !important; }
+.profile-details span,.profile-edit-form label { color: var(--p360-muted) !important; }
+.profile-details strong { color: var(--p360-ink) !important; }
+.profile-form-buttons button:last-child { background: #fff !important; color: var(--p360-ink-soft) !important; border: 1px solid var(--p360-line-strong) !important; }
+:is(.profile-success,.student-drive-alert.success) { color: var(--p360-success) !important; background: var(--p360-success-bg) !important; padding: 10px 12px; border-radius: 9px; }
+:is(.profile-error,.student-drive-alert.error) { color: var(--p360-danger) !important; background: var(--p360-danger-bg) !important; padding: 10px 12px; border-radius: 9px; }
+
+/* Interview setup, session, history and results */
+.ai-interview-page,.interview-session,.interview-history-page,.results-page,.skill-analysis-page,.roadmap-page { min-height: 100vh; padding-bottom: 36px; }
+.interview-header { border-bottom: 1px solid var(--p360-line) !important; }
+.interview-header h2,.interview-header button { color: var(--p360-ink) !important; }
+.interview-header h2 span { color: var(--p360-primary) !important; }
+.interview-setup { max-width: 900px !important; }
+.interview-intro h1,.history-header h1,.results-header h1,.analysis-header h1,.roadmap-header h1 { color: var(--p360-ink) !important; }
+.interview-intro p { color: var(--p360-muted) !important; }
+.interview-form { border-radius: 16px !important; }
+.form-group label { color: var(--p360-ink-soft) !important; }
+.form-group>p { color: var(--p360-muted) !important; }
+.skill-option { background: #fff !important; border: 1px solid var(--p360-line-strong) !important; color: var(--p360-ink-soft) !important; }
+.skill-option.selected { background: var(--p360-primary-soft) !important; border-color: var(--p360-primary) !important; color: var(--p360-primary-strong) !important; }
+.interview-info { background: var(--p360-primary-tint) !important; }
+.interview-info h3 { color: var(--p360-primary-strong) !important; }
+.interview-info p { color: var(--p360-muted) !important; }
+:is(.question-top,.question-progress,.answer-footer,.interview-controls,.results-details,.analysis-summary,.analysis-item,.day-heading,.day-content) { color: var(--p360-ink-soft) !important; }
+:is(.difficulty-badge,.question-topic,.priority-badge) { background: var(--p360-primary-soft) !important; color: var(--p360-primary-strong) !important; }
+.question-progress { background: #eeedf5 !important; }
+.question-progress-fill { background: linear-gradient(90deg,var(--p360-primary),#a092f3) !important; }
+.text-answer-input { background: #fff !important; border: 1px solid var(--p360-line) !important; border-radius: 14px; }
+.text-answer-input textarea { min-height: 160px; padding: 14px; }
+:is(.history-message,.history-error,.history-empty,.analysis-loading,.analysis-error,.roadmap-error,.roadmap-fallback-notice) { border-radius: 12px; }
+.history-stats,.history-list,.analysis-areas,.recommendations-grid,.roadmap-days { gap: 16px; }
+.history-stat-card strong,.history-card h3,.result-card h3,.analysis-card h3,.recommendation-card h3,.roadmap-day h3 { color: var(--p360-ink) !important; }
+.history-card-info,.history-skills,.result-question,.recommendation-reason,.roadmap-day p,.roadmap-advice p { color: var(--p360-muted) !important; }
+:is(.completed-status,.task-check,.completed) { color: var(--p360-success) !important; background: var(--p360-success-bg) !important; }
+:is(.incomplete-status,.pending,.task-pending) { color: var(--p360-warning) !important; background: var(--p360-warning-bg) !important; }
+:is(.analysis-back-button,.roadmap-back-button,.results-dashboard-btn) { display: inline-flex; align-items: center; justify-content: center; }
+
+/* All data tables, forms, alerts and empty states */
+table { color: var(--p360-ink); }
+th { color: #565477; }
+td { color: var(--p360-ink-soft); }
+:is(.drive-alert,.faculty-alert,.student-drive-alert,.login-error,.profile-error,.profile-success,.faculty-inline-error) { border-radius: 10px; }
+:is(.drive-alert.success,.faculty-alert.success,.student-drive-alert.success) { background: var(--p360-success-bg) !important; color: var(--p360-success) !important; }
+:is(.drive-alert.error,.faculty-alert.error,.student-drive-alert.error) { background: var(--p360-danger-bg) !important; color: var(--p360-danger) !important; }
+:is(.drives-empty,.faculty-empty,.student-drive-empty,.history-empty,.mentor-feedback-empty) { background: var(--p360-surface-soft) !important; color: var(--p360-muted) !important; border: 1px dashed var(--p360-line-strong) !important; border-radius: 14px !important; }
+:is(.faculty-empty h3,.student-drive-empty h2,.mentor-feedback-empty h3) { color: var(--p360-ink) !important; }
+
+/* Landing page, including the previously delivered light redesign */
+.app { background: var(--p360-bg) !important; color: var(--p360-ink) !important; }
+.navbar { max-width: 100% !important; padding-inline: max(20px,calc((100% - 1240px)/2)) !important; }
+.nav-links a,.secondary-btn,.login-btn { color: var(--p360-muted) !important; }
+.hero h1,.section-heading h2,.cta-section h2 { color: var(--p360-ink) !important; }
+.hero h1 span,.section-heading h2 span { color: var(--p360-primary) !important; }
+.hero-description,.section-heading p,.hero-note,.footer p,.footer>span { color: var(--p360-muted) !important; }
+.hero-badge { border-color: #e2deff !important; background: var(--p360-primary-tint) !important; }
+.preview-card { background: #fff !important; border-color: var(--p360-line) !important; box-shadow: var(--p360-shadow-lg) !important; }
+.preview-top h3,.score-card h2,.preview-stats strong { color: var(--p360-ink) !important; }
+.score-card,.preview-stats div { background: var(--p360-surface-soft) !important; border: 1px solid var(--p360-line) !important; }
+.score-card h2 span,.muted-label,.preview-stats span { color: var(--p360-muted) !important; }
+.score-circle { border-color: var(--p360-primary) !important; border-right-color: #e9e7f5 !important; }
+.preview-bottom { background: var(--p360-primary-soft) !important; color: var(--p360-primary-strong) !important; }
+.feature-card,.step-card { background: #fff !important; border-color: var(--p360-line) !important; box-shadow: var(--p360-shadow-sm); }
+.feature-card h3,.step-card h3 { color: var(--p360-ink) !important; }
+.feature-card p,.step-card p { color: var(--p360-muted) !important; }
+.feature-card a,.step-number { color: var(--p360-primary) !important; }
+.cta-section { background: linear-gradient(115deg,#efedff,#faf9ff) !important; border-color: #e4e0ff !important; }
+.steps-section { border-color: var(--p360-line) !important; }
+
+/* Shared component primitives available to all pages */
+.p360-page { width: min(1240px,calc(100% - 48px)); margin: 0 auto; padding: 32px 0 48px; }
+.p360-page-header { display:flex; align-items:flex-end; justify-content:space-between; gap:18px; margin-bottom:24px; }
+.p360-page-header__eyebrow { margin:0 0 7px; color:var(--p360-primary); font-size:11px; font-weight:750; letter-spacing:1.2px; text-transform:uppercase; }
+.p360-page-header__title { margin:0; color:var(--p360-ink); font-size:clamp(24px,3vw,32px); letter-spacing:-.8px; }
+.p360-page-header__description { margin:8px 0 0; color:var(--p360-muted); font-size:13px; line-height:1.65; }
+.p360-card { padding:22px; border:1px solid var(--p360-line); border-radius:var(--p360-radius-lg); background:var(--p360-surface); box-shadow:var(--p360-shadow-sm); }
+.p360-grid { display:grid; gap:16px; }
+.p360-grid--2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.p360-grid--3 { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.p360-grid--4 { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.p360-badge { display:inline-flex; align-items:center; gap:6px; padding:5px 10px; border-radius:999px; background:var(--p360-primary-soft); color:var(--p360-primary-strong); font-size:11px; font-weight:700; }
+.p360-alert { padding:11px 14px; border:1px solid var(--p360-line); border-radius:10px; background:#fff; color:var(--p360-ink-soft); font-size:13px; }
+.p360-alert--success { background:var(--p360-success-bg); border-color:#ccebdc; color:var(--p360-success); }
+.p360-alert--error { background:var(--p360-danger-bg); border-color:#f5d7da; color:var(--p360-danger); }
+.p360-alert--info { background:var(--p360-info-bg); border-color:#d8e6ff; color:var(--p360-info); }
+.p360-button { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:11px 16px; border:1px solid transparent; border-radius:10px; background:var(--p360-primary); color:#fff; font-size:13px; font-weight:700; cursor:pointer; transition:.18s ease; }
+.p360-button:hover:not(:disabled) { background:var(--p360-primary-strong); transform:translateY(-1px); }
+.p360-button--secondary { border-color:var(--p360-line-strong); background:#fff; color:var(--p360-ink-soft); }
+.p360-button--secondary:hover:not(:disabled) { background:var(--p360-surface-soft); }
+.p360-input { width:100%; min-height:42px; padding:10px 12px; border:1px solid var(--p360-line-strong); border-radius:9px; background:#fff; color:var(--p360-ink); }
+.p360-label { display:block; margin-bottom:7px; color:var(--p360-ink-soft); font-size:12px; font-weight:700; }
+.p360-empty { padding:36px 20px; border:1px dashed var(--p360-line-strong); border-radius:14px; background:var(--p360-surface-soft); color:var(--p360-muted); text-align:center; }
+.p360-empty h3 { margin:0 0 7px; color:var(--p360-ink); font-size:16px; }
+.p360-empty p { margin:0; font-size:13px; }
+
+/* Responsive consistency for every page family */
+@media (max-width: 900px) {
+  .placement-dashboard .dashboard-content,.drives-content,.faculty-content,.p360-page { width: calc(100% - 36px) !important; }
+  .p360-grid--4 { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .analytics-stats,.stats-container { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+  .faculty-stats { grid-template-columns: repeat(3,minmax(0,1fr)) !important; }
+}
+@media (max-width: 650px) {
+  .placement-dashboard .dashboard-content,.drives-content,.faculty-content,.p360-page { width: calc(100% - 28px) !important; padding-top: 20px; }
+  .p360-page-header { align-items:flex-start; flex-direction:column; }
+  .p360-grid--2,.p360-grid--3,.p360-grid--4 { grid-template-columns:1fr; }
+  .faculty-stats { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+  .student-main,.student-drives-main,.profile-page,.analytics-page,.placement-students-page,.faculty-management { padding:18px !important; }
+  .faculty-hero { grid-template-columns:1fr !important; }
+  .hero { grid-template-columns:1fr !important; }
+  .feature-grid,.steps-grid { grid-template-columns:1fr !important; }
+  .student-drives-layout { flex-direction:column; }
+  .student-drives-sidebar { width:100% !important; min-height:auto; }
+  .student-drives-sidebar nav { flex-direction:row; overflow-x:auto; }
+  .student-drives-sidebar nav a { white-space:nowrap; }
+  .form-row { flex-direction:column; gap:0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+}
+
+/* Set-password page now composes the shared authentication and form components */
+.p360-set-password__form { display:flex; flex-direction:column; gap:16px; margin-top:18px; }
+.p360-set-password__submit { width:100%; min-height:46px; margin-top:4px; }
+.p360-set-password__footnote { margin:0; color:var(--p360-muted-2); font-size:11px; line-height:1.5; text-align:center; }
+.p360-set-password__success { display:flex; flex-direction:column; align-items:flex-start; gap:12px; margin-top:18px; }
+.p360-set-password__success h2 { margin:0; color:var(--p360-ink); font-size:19px; }
+.p360-set-password__success p { margin:0 0 6px; color:var(--p360-muted); font-size:13px; line-height:1.6; }
+.p360-set-password__success-mark { width:42px; height:42px; display:grid; place-items:center; border-radius:50%; color:var(--p360-success); background:var(--p360-success-bg); font-size:22px; font-weight:800; }
