@@ -519,6 +519,43 @@ export const updateStudentStatus = async (req, res) => {
 };
 
 
+// Resend password-setup invitation for a student who has not set a password yet.
+export const resendStudentInvitation = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const student = await Student.findById(id).select("+password");
+        if (!student || student.role !== "student") {
+            return res.status(404).json({ success: false, message: "Student not found." });
+        }
+        if (student.password) {
+            return res.status(400).json({ success: false, message: "This student already set a password. They can log in normally; an activation invitation is not needed." });
+        }
+        const frontendUrl = process.env.FRONTEND_URL?.replace(/\\/+$/, "");
+        if (!frontendUrl) {
+            return res.status(500).json({ success: false, message: "Frontend URL is not configured." });
+        }
+        const activationToken = randomBytes(32).toString("hex");
+        student.activationTokenHash = createHash("sha256").update(activationToken).digest("hex");
+        student.activationTokenExpires = new Date(Date.now() + 24 * 60 * 60 * 1000);
+        student.isActive = true;
+        await student.save();
+        const activationUrl = `${frontendUrl}/set-password?token=${activationToken}`;
+        try {
+            await sendInvitationEmail({ email: student.email, name: student.name, activationUrl });
+        } catch (emailError) {
+            student.isActive = false;
+            student.activationTokenHash = undefined;
+            student.activationTokenExpires = undefined;
+            await student.save();
+            return res.status(500).json({ success: false, message: "Invitation email could not be sent. Please try again." });
+        }
+        return res.status(200).json({ success: true, message: "New activation invitation sent successfully." });
+    } catch (error) {
+        console.error("Resend student invitation error:", error);
+        return res.status(500).json({ success: false, message: "Failed to resend student invitation." });
+    }
+};
+
 // Create faculty account and send secure password setup invitation
 // Create a faculty account and send a secure password setup invitation.
 export const createFaculty = async (req, res) => {
