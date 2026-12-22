@@ -26,14 +26,15 @@ const PlacementStudents = () => {
                 limit: "10",
                 search,
                 branch: branchFilter,
-                graduationYear: yearFilter,
-                isActive:
-                    statusFilter === "all"
-                        ? ""
-                        : statusFilter === "active"
-                            ? "true"
-                            : "false"
+                graduationYear: yearFilter
             });
+
+            // Only send isActive when the officer explicitly chooses a status.
+            // Sending an empty string is interpreted by the backend as false,
+            // which unintentionally filters the directory to inactive students.
+            if (statusFilter !== "all") {
+                params.set("isActive", statusFilter === "active" ? "true" : "false");
+            }
 
             const data = await apiRequest(
                 `/placement/students?${params.toString()}`
