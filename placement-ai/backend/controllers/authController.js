@@ -143,7 +143,11 @@ console.log("PASSWORD MATCH:", isMatch);
                 id: user._id,
                 name: user.name,
                 email: user.email,
-                role: user.role
+                role: user.role,
+                branch: user.branch,
+                graduationYear: user.graduationYear,
+                cgpa: user.cgpa,
+                skills: user.skills
             }
         });
 
