@@ -106,6 +106,7 @@ const studentId = req.user.id;
                 email: student.email,
                 branch: student.branch,
                 graduationYear: student.graduationYear,
+                cgpa: student.cgpa,
                 skills: student.skills
             },
 
@@ -141,7 +142,7 @@ export const updateStudentProfile = async (req, res) => {
     try {
         const studentId = req.user.id;
 
-        const { name, branch, graduationYear, skills } = req.body;
+        const { name, branch, graduationYear, cgpa, skills } = req.body;
 
         // Validate student ID
         if (!mongoose.Types.ObjectId.isValid(studentId)) {
@@ -189,6 +190,14 @@ export const updateStudentProfile = async (req, res) => {
             student.graduationYear = year;
         }
 
+        if (cgpa !== undefined) {
+            const value = cgpa === null || cgpa === "" ? null : Number(cgpa);
+            if (value !== null && (!Number.isFinite(value) || value < 0 || value > 10)) {
+                return res.status(400).json({ success: false, message: "CGPA must be a number between 0 and 10." });
+            }
+            student.cgpa = value;
+        }
+
         if (skills !== undefined) {
             if (!Array.isArray(skills) ||
                 !skills.every(skill => typeof skill === "string")) {
@@ -213,6 +222,7 @@ export const updateStudentProfile = async (req, res) => {
                 email: student.email,
                 branch: student.branch,
                 graduationYear: student.graduationYear,
+                cgpa: student.cgpa,
                 skills: student.skills
             }
         });

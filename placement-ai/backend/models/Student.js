@@ -74,6 +74,13 @@ const studentSchema = new mongoose.Schema(
 
         graduationYear: {
             type: Number
+        },
+
+        cgpa: {
+            type: Number,
+            min: 0,
+            max: 10,
+            default: null
         }
     },
     {

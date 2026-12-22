@@ -1384,13 +1384,16 @@ function checkDriveEligibility(drive, student) {
     const studentSkills = (student.skills || []).map(value => String(value).trim().toLowerCase());
     const missingSkills = (drive.requiredSkills || []).filter(skill => !studentSkills.includes(String(skill).trim().toLowerCase()));
     if (missingSkills.length) reasons.push("Missing required skills: " + missingSkills.join(", ") + ".");
-    if (drive.minimumCGPA != null) reasons.push("CGPA requirement (" + drive.minimumCGPA + ") needs manual verification; CGPA is not saved in your student profile yet.");
-    return { eligible: reasons.filter(reason => !reason.startsWith("CGPA requirement")).length === 0, reasons };
+    if (drive.minimumCGPA != null) {
+        if (student.cgpa == null) reasons.push("Add your CGPA to your profile to check this drive’s minimum CGPA requirement.");
+        else if (Number(student.cgpa) < Number(drive.minimumCGPA)) reasons.push(`Your CGPA (${student.cgpa}) is below the required minimum (${drive.minimumCGPA}).`);
+    }
+    return { eligible: reasons.length === 0, reasons };
 }
 
 export async function getStudentPlacementDrives(req, res) {
     try {
-        const student = await Student.findById(req.user.id).select("name branch graduationYear skills role");
+        const student = await Student.findById(req.user.id).select("name branch graduationYear cgpa skills role");
         if (!student || student.role !== "student") return res.status(404).json({ success: false, message: "Student profile not found." });
         const drives = await PlacementDrive.find({ status: "open", applicationDeadline: { $gte: new Date() } }).sort({ applicationDeadline: 1 }).lean();
         const applications = await PlacementApplication.find({ studentId: student._id }).select("driveId status appliedAt").lean();
@@ -1399,7 +1402,7 @@ export async function getStudentPlacementDrives(req, res) {
             const application = applicationMap.get(String(drive._id));
             return { ...drive, eligibility: checkDriveEligibility(drive, student), application: application || null };
         });
-        return res.status(200).json({ success: true, student: { branch: student.branch, graduationYear: student.graduationYear, skills: student.skills }, count: result.length, drives: result });
+        return res.status(200).json({ success: true, student: { branch: student.branch, graduationYear: student.graduationYear, cgpa: student.cgpa, skills: student.skills }, count: result.length, drives: result });
     } catch (error) {
         console.error("Student placement drives error:", error);
         return res.status(500).json({ success: false, message: "Failed to load placement drives." });
@@ -1410,7 +1413,7 @@ export async function applyToPlacementDrive(req, res) {
     try {
         const { id } = req.params;
         if (!mongoose.Types.ObjectId.isValid(id)) return res.status(400).json({ success: false, message: "Invalid placement drive ID." });
-        const student = await Student.findById(req.user.id).select("branch graduationYear skills role");
+        const student = await Student.findById(req.user.id).select("branch graduationYear cgpa skills role");
         if (!student || student.role !== "student") return res.status(404).json({ success: false, message: "Student profile not found." });
         const drive = await PlacementDrive.findOne({ _id: id, status: "open", applicationDeadline: { $gte: new Date() } });
         if (!drive) return res.status(400).json({ success: false, message: "This drive is closed or its application deadline has passed." });
@@ -1419,7 +1422,7 @@ export async function applyToPlacementDrive(req, res) {
         const existing = await PlacementApplication.findOne({ driveId: drive._id, studentId: student._id });
         if (existing) return res.status(409).json({ success: false, message: "You have already applied to this drive.", application: existing });
         const application = await PlacementApplication.create({ driveId: drive._id, studentId: student._id });
-        return res.status(201).json({ success: true, message: "Application submitted successfully.", application, notice: drive.minimumCGPA != null ? "Your CGPA requirement needs manual verification by the placement office." : undefined });
+        return res.status(201).json({ success: true, message: "Application submitted successfully.", application, notice: undefined });
     } catch (error) {
         if (error.code === 11000) return res.status(409).json({ success: false, message: "You have already applied to this drive." });
         console.error("Apply to placement drive error:", error);

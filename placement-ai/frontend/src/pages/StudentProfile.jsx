@@ -17,6 +17,7 @@ function StudentProfile() {
         name: student.name || "",
         branch: normalizeDepartment(student.branch || ""),
         graduationYear: student.graduationYear || "",
+        cgpa: student.cgpa ?? "",
         skills: student.skills?.join(", ") || ""
     });
 
@@ -48,6 +49,7 @@ function StudentProfile() {
             name: student.name || "",
             branch: normalizeDepartment(student.branch || ""),
             graduationYear: student.graduationYear || "",
+            cgpa: student.cgpa ?? "",
             skills: student.skills?.join(", ") || ""
         });
 
@@ -74,6 +76,7 @@ function StudentProfile() {
                 name: formData.name,
                 branch: formData.branch,
                 graduationYear: Number(formData.graduationYear),
+                cgpa: formData.cgpa === "" ? null : Number(formData.cgpa),
                 skills: formData.skills
                     .split(",")
                     .map(skill => skill.trim())
@@ -193,6 +196,11 @@ function StudentProfile() {
                             </div>
 
                             <div>
+                                <span>CGPA</span>
+                                <strong>{student.cgpa != null ? Number(student.cgpa).toFixed(2) : "Not provided"}</strong>
+                            </div>
+
+                            <div>
                                 <span>Skills</span>
                                 <strong>
                                     {student.skills?.length
@@ -258,6 +266,12 @@ function StudentProfile() {
                                 max="2100"
                                 required
                             />
+                        </label>
+
+                        <label>
+                            CGPA (out of 10)
+                            <input type="number" name="cgpa" value={formData.cgpa} onChange={handleChange} min="0" max="10" step="0.01" placeholder="e.g. 8.25" />
+                            <small>Enter your current cumulative CGPA. Leave blank if not available.</small>
                         </label>
 
                         <label>
